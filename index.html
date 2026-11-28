@@ -3,238 +3,321 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wi-Fi Shabushi | DEAR424</title>
+  <title>WI-FI SHABUSHI // DEAR424</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #090d16; color: #f8fafc; }
-    .glass { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(14px); border: 1px solid rgba(148, 163, 184, 0.14); }
-    @keyframes slideDown {
+    :root {
+      --bg-main: #10141f;
+      --panel-bg: #192030;
+      --panel-dark: #0d111a;
+      --border-light: #3b486b;
+      --accent-green: #2ce874;
+      --accent-amber: #ffbe2e;
+      --accent-cyan: #38bdf8;
+      --accent-red: #ff4d6d;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        linear-gradient(rgba(44, 232, 116, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 232, 116, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #f1f5f9;
+    }
+
+    .font-pixel-en {
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    }
+
+    .pixel-box {
+      background-color: var(--panel-bg);
+      border: 3px solid #07090e;
+      box-shadow:
+        inset 3px 3px 0px rgba(255, 255, 255, 0.08),
+        inset -3px -3px 0px rgba(0, 0, 0, 0.45),
+        5px 5px 0px #06080d;
+    }
+
+    .pixel-box-dark {
+      background-color: var(--panel-dark);
+      border: 2px solid #2a344d;
+      box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.6);
+    }
+
+    .pixel-btn {
+      border: 3px solid #07090e;
+      box-shadow:
+        inset 2px 2px 0px rgba(255, 255, 255, 0.25),
+        inset -2px -2px 0px rgba(0, 0, 0, 0.35),
+        3px 3px 0px #06080d;
+      transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
+    }
+
+    .pixel-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow:
+        inset 2px 2px 0px rgba(0, 0, 0, 0.35),
+        0px 0px 0px #06080d;
+    }
+
+    .pixel-art-img {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .blink { animation: blinkCursor 1s infinite; }
+
+    @keyframes toastPop {
       from { transform: translate(-50%, -120%); opacity: 0; }
       to { transform: translate(-50%, 0); opacity: 1; }
     }
-    .toast-show { animation: slideDown 0.28s ease-out forwards; }
+    .toast-show { animation: toastPop 0.2s steps(4) forwards; }
   </style>
 </head>
 <body class="min-h-screen pb-16">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-medium flex items-center gap-2.5">
-    <span id="toastIcon" class="text-base">🔔</span>
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 pixel-box text-xs font-semibold flex items-center gap-2.5">
+    <span id="toastIcon" class="font-pixel-en text-sm">[!]</span>
     <span id="toastMsg" class="flex-1"></span>
   </div>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 glass border-b border-slate-800/80 px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between">
+  <!-- Top HUD Bar -->
+  <header class="sticky top-0 z-30 bg-[#0d111a]/95 border-b-4 border-[#06080d] px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-400 to-cyan-500 p-[1.5px] shadow-lg shadow-emerald-500/20">
-          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-bold text-emerald-400 text-sm tracking-tighter">
-            424
-          </div>
+        <div class="w-10 h-10 bg-[#2ce874] text-[#07090e] border-2 border-[#07090e] shadow-[3px_3px_0px_#000] flex items-center justify-center font-pixel-en font-bold text-xs">
+          424
         </div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-bold text-base leading-tight text-white">Wi-Fi Shabushi</h1>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold tracking-wider">
-              BY DEAR424
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-pixel-en font-bold text-sm sm:text-base text-white tracking-tight">WI-FI SHABUSHI</h1>
+            <span class="font-pixel-en text-[10px] px-2 py-0.5 bg-[#2ce874]/15 text-[#2ce874] border border-[#2ce874]">
+              DEAR424
             </span>
           </div>
-          <p id="headerCycle" class="text-[11px] text-slate-400 mt-0.5">กำลังโหลดรอบบิล...</p>
+          <p id="headerCycle" class="text-xs text-slate-300 mt-0.5">กำลังโหลดรอบบิล...</p>
         </div>
       </div>
-      <button onclick="toggleAdminModal()" id="adminBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-        แอดมิน
+      <button onclick="toggleAdminModal()" id="adminBtn" class="pixel-btn font-pixel-en text-[11px] px-3 py-2 bg-[#28324b] hover:bg-[#344161] text-amber-300">
+        ADMIN
       </button>
     </div>
   </header>
 
-  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
 
-    <!-- Top Notice Banner -->
-    <div class="rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-rose-500/15 border border-amber-500/30 px-4 py-3 flex items-start gap-3">
-      <span class="text-lg leading-none mt-0.5">⚡</span>
-      <div class="text-xs text-amber-100/90 leading-relaxed">
-        <strong class="text-amber-300">แจ้งเตือนสมาชิก:</strong> สแกน QR ด้านล่างยอดเงินจะขึ้น <strong class="underline">88.00 บาท</strong> อัตโนมัติ โอนแล้วกรุณาแนบสลิปทันทีเพื่ออัปเดตสถานะ (ดูแลระบบโดย <span class="text-emerald-300 font-semibold">Thanabodee / dear424</span>)
+    <!-- RPG Dialogue Alert Box -->
+    <div class="pixel-box p-3.5 border-l-4 border-l-[#ffbe2e] flex items-start gap-3">
+      <div class="font-pixel-en text-xs bg-[#ffbe2e] text-[#07090e] px-2 py-1 font-bold shrink-0 mt-0.5">
+        QUEST
+      </div>
+      <div class="text-xs text-slate-200 leading-relaxed">
+        สแกน QR ด้านล่างยอดขึ้น <span class="text-[#2ce874] font-bold underline">88.00 บาท</span> อัตโนมัติ โอนเสร็จแล้วกดแนบสลิปด้านล่างเพื่ออัปเดตสถานะทันที <span class="text-[#ffbe2e] blink">▼</span>
       </div>
     </div>
 
-    <!-- Hero Artwork + Bill Summary Card -->
-    <section class="glass rounded-3xl overflow-hidden shadow-2xl">
-      <!-- Custom Artwork Banner -->
-      <div class="relative bg-slate-950 border-b border-slate-800/80">
-        <img
-          src="5F4C3532-897C-4330-8540-FBF33AD01545.png"
-          alt="Wi-Fi Shabushi Banner"
-          onerror="this.parentElement.style.display='none'"
-          class="w-full max-h-52 object-cover object-center"
-        />
-        <div class="absolute bottom-2 right-2 bg-slate-950/80 backdrop-blur-md border border-slate-700/70 px-2.5 py-1 rounded-lg text-[10px] text-slate-300 tracking-wider">
-          HOSTED BY <span class="text-emerald-400 font-bold">DEAR424</span>
+    <!-- Character + Bill Status Card (Full-body Character Split Layout) -->
+    <section class="pixel-box p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-12 gap-3 items-stretch">
+        <!-- Left: Full-body Character Frame -->
+        <div class="col-span-5 pixel-box-dark p-2 flex flex-col items-center justify-between relative min-h-[210px]">
+          <span class="font-pixel-en text-[9px] text-slate-400 self-start">LV.22 HOST</span>
+          <img
+            src="5F4C3532-897C-4330-8540-FBF33AD01545.png"
+            alt="DEAR424 Character"
+            onerror="this.style.display='none'"
+            class="pixel-art-img w-full h-44 object-contain my-auto"
+          />
+          <span class="font-pixel-en text-[10px] text-[#2ce874] bg-[#07090e] px-2 py-0.5 border border-[#2ce874]/40 w-full text-center truncate">
+            DEAR424
+          </span>
+        </div>
+
+        <!-- Right: Stats & Amount HUD -->
+        <div class="col-span-7 flex flex-col justify-between gap-2.5">
+          <div class="pixel-box-dark p-3">
+            <div class="font-pixel-en text-[10px] text-slate-400">PAYMENT DUE // PER USER</div>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="perPersonAmount" class="font-pixel-en text-3xl sm:text-4xl font-bold text-[#2ce874]">88.00</span>
+              <span class="text-xs font-bold text-slate-300">THB</span>
+            </div>
+          </div>
+
+          <div class="pixel-box-dark p-3 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-400">หัวตี้:</span>
+              <span class="text-[#38bdf8] font-semibold">ธนบดี (dear424)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">สมาชิก:</span>
+              <span class="text-white font-bold"><span id="memberCountText">0</span> คน</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">พร้อมเพย์:</span>
+              <span id="promptpayMini" class="font-pixel-en text-[11px] text-[#ffbe2e]">0631491193</span>
+            </div>
+          </div>
+
+          <div class="bg-[#2ce874]/10 border border-[#2ce874]/40 px-2.5 py-1.5 text-[11px] text-[#2ce874] text-center font-medium">
+            ✓ ล็อกยอดตรง 88.- ไม่ต้องพิมพ์เอง
+          </div>
         </div>
       </div>
 
-      <div class="p-5 space-y-4">
-        <div class="flex justify-between items-center">
-          <div>
-            <span class="text-[11px] uppercase tracking-wider text-slate-400">ยอดชำระต่อคน (ล็อกยอดตรง)</span>
-            <div class="flex items-baseline gap-1.5 mt-0.5">
-              <span id="perPersonAmount" class="text-4xl font-extrabold text-emerald-400 tracking-tight">88.00</span>
-              <span class="text-sm text-slate-300 font-medium">บาท</span>
-            </div>
-          </div>
-          <div class="text-right text-xs text-slate-400 space-y-1 bg-slate-950/70 px-3 py-2.5 rounded-2xl border border-slate-800">
-            <div>ผู้รับโอน: <span class="text-emerald-300 font-semibold">ธนบดี (dear424)</span></div>
-            <div>สมาชิกทั้งหมด: <span id="memberCountText" class="text-white font-semibold">0</span> คน</div>
-          </div>
+      <!-- PromptPay QR Screen -->
+      <div class="bg-white border-4 border-[#07090e] p-4 text-slate-900 flex flex-col items-center">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="font-pixel-en px-2.5 py-0.5 bg-[#0f172a] text-[#2ce874] text-[10px] font-bold">PROMPTPAY QR</span>
+          <span class="text-xs font-bold text-slate-700">ยอด 88.00 บาท</span>
         </div>
 
-        <!-- PromptPay QR Zone -->
-        <div class="bg-white rounded-2xl p-4 text-slate-900 flex flex-col items-center shadow-inner">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-[11px] font-semibold tracking-wide">PromptPay พร้อมเพย์</span>
-            <span class="text-xs font-semibold text-emerald-700">ยอด 88.00 ฿ อัตโนมัติ</span>
-          </div>
+        <div id="qrcode" class="p-2 bg-white border-2 border-slate-900 my-1"></div>
 
-          <div id="qrcode" class="p-2.5 bg-white rounded-2xl border border-slate-200 my-1 shadow-sm"></div>
+        <p class="text-xs text-slate-600 mt-1.5">
+          เบอร์พร้อมเพย์: <span id="promptpayDisplay" class="font-pixel-en font-bold text-slate-950">0631491193</span>
+        </p>
 
-          <p class="text-xs text-slate-600 mt-1.5">
-            พร้อมเพย์: <span id="promptpayDisplay" class="font-bold text-slate-900">0631491193</span>
-          </p>
-
-          <div class="grid grid-cols-2 gap-2.5 w-full mt-3.5">
-            <button onclick="downloadQR()" class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold py-2.5 px-3 rounded-xl shadow transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              บันทึกรูป QR
-            </button>
-            <button onclick="copyPromptPay()" class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 text-xs font-semibold py-2.5 px-3 rounded-xl border border-slate-300 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-              คัดลอกเบอร์
-            </button>
-          </div>
+        <div class="grid grid-cols-2 gap-2.5 w-full mt-3.5">
+          <button onclick="downloadQR()" class="pixel-btn flex items-center justify-center gap-1.5 bg-[#2ce874] hover:bg-[#4ff58e] text-[#07090e] text-xs font-bold py-2.5 px-3">
+            <span>↓ บันทึกรูป QR</span>
+          </button>
+          <button onclick="copyPromptPay()" class="pixel-btn flex items-center justify-center gap-1.5 bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold py-2.5 px-3">
+            <span>❐ คัดลอกเบอร์</span>
+          </button>
         </div>
       </div>
     </section>
 
     <!-- Upload Slip Section -->
-    <section class="glass rounded-3xl p-5 shadow-xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-          แจ้งโอนเงิน / อัปโหลดสลิป
+    <section class="pixel-box p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2">
+        <h2 class="font-bold text-sm text-white flex items-center gap-2">
+          <span class="font-pixel-en text-xs text-[#38bdf8]">[UPLOAD]</span>
+          ส่งสลิปยืนยันการโอน
         </h2>
-        <span class="text-[11px] text-slate-400">อัปเดตเรียลไทม์</span>
+        <span class="font-pixel-en text-[10px] text-[#2ce874]">ONLINE</span>
       </div>
+
       <div class="space-y-3">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">1. เลือกชื่อของคุณ</label>
-          <select id="memberSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+          <label class="block text-xs text-slate-300 mb-1.5 font-medium">1. เลือกตัวละคร (ชื่อของคุณ)</label>
+          <select id="memberSelect" class="w-full pixel-box-dark px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#2ce874]">
             <option value="">-- เลือกชื่อสมาชิก --</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">2. เลือกรูปสลิปโอนเงิน (88.00 บาท)</label>
-          <input type="file" id="slipFile" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-emerald-400 hover:file:bg-slate-700 bg-slate-950 border border-slate-700 rounded-xl p-1.5" />
+          <label class="block text-xs text-slate-300 mb-1.5 font-medium">2. แนบไอเทมสลิป (88.00 บาท)</label>
+          <input type="file" id="slipFile" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:border-2 file:border-[#07090e] file:text-xs file:font-bold file:bg-[#28324b] file:text-[#2ce874] hover:file:bg-[#344161] pixel-box-dark p-1.5" />
         </div>
-        <button onclick="uploadSlip()" id="uploadBtn" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 active:scale-[0.99] text-slate-950 font-bold text-sm py-3 rounded-xl shadow-lg shadow-emerald-500/20 transition">
-          ส่งสลิปยืนยันการโอน
+        <button onclick="uploadSlip()" id="uploadBtn" class="pixel-btn w-full bg-[#38bdf8] hover:bg-[#5cc9fa] text-[#07090e] font-bold text-sm py-3">
+          ส่งสลิปแจ้งโอนทันที ►
         </button>
       </div>
     </section>
 
-    <!-- Members Status List -->
-    <section class="glass rounded-3xl p-5 shadow-xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          สถานะการจ่ายเงินสมาชิก
+    <!-- Party Roster / Members Status List -->
+    <section class="pixel-box p-5 space-y-3.5">
+      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2">
+        <h2 class="font-bold text-sm text-white flex items-center gap-2">
+          <span class="font-pixel-en text-xs text-[#2ce874]">[PARTY]</span>
+          สถานะสมาชิกในตี้
         </h2>
-        <span id="paidProgress" class="text-xs font-medium text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">จ่ายแล้ว 0/0</span>
+        <span id="paidProgress" class="font-pixel-en text-[11px] text-[#2ce874] bg-[#0d111a] px-2.5 py-1 border border-[#2ce874]/40">
+          0/0 PAID
+        </span>
       </div>
       <div id="memberList" class="space-y-2.5">
-        <p class="text-xs text-slate-500 text-center py-4">กำลังโหลดรายชื่อ...</p>
+        <p class="text-xs text-slate-400 text-center py-4">กำลังโหลดรายชื่อ...</p>
       </div>
     </section>
 
     <!-- Admin Panel (Hidden until unlocked) -->
-    <section id="adminPanel" class="hidden glass rounded-3xl p-5 shadow-xl border border-amber-500/40 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 class="font-semibold text-sm text-amber-400">แผงควบคุมแอดมิน (DEAR424)</h2>
-        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white">ล็อกเอาต์</button>
+    <section id="adminPanel" class="hidden pixel-box p-5 border-2 border-[#ffbe2e] space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2.5">
+        <h2 class="font-pixel-en text-xs text-[#ffbe2e]">GM CONTROL // DEAR424</h2>
+        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white underline">ล็อกเอาต์</button>
       </div>
 
       <!-- Bill Settings -->
       <div class="space-y-2.5">
-        <p class="text-xs font-medium text-slate-300">1. ตั้งค่ารอบบิล ยอดต่อคน และพร้อมเพย์</p>
-        <input type="text" id="editCycle" placeholder="ชื่อรอบบิล เช่น รอบเดือน พ.ย. 2569" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <p class="text-xs font-bold text-slate-200">1. ตั้งค่ารอบบิล ยอดต่อคน และพร้อมเพย์</p>
+        <input type="text" id="editCycle" placeholder="ชื่อรอบบิล เช่น สวัสดีลูกพี่แว่น รอบเดือน ธันวา 2569" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[10px] text-slate-400 mb-1">ยอดต่อคน (บาท)</label>
-            <input type="number" id="editFixedPrice" value="88" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <label class="block text-[11px] text-slate-400 mb-1">ยอดต่อคน (บาท)</label>
+            <input type="number" id="editFixedPrice" value="88" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 mb-1">เบอร์พร้อมเพย์</label>
-            <input type="text" id="editPromptpay" value="0631491193" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+            <label class="block text-[11px] text-slate-400 mb-1">เบอร์พร้อมเพย์</label>
+            <input type="text" id="editPromptpay" value="0631491193" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
           </div>
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 mb-1">รหัส PIN แอดมิน</label>
-          <input type="text" id="editPin" placeholder="รหัส PIN แอดมิน" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <label class="block text-[11px] text-slate-400 mb-1">รหัส PIN แอดมิน</label>
+          <input type="text" id="editPin" placeholder="รหัส PIN แอดมิน" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 mb-1">Discord Webhook URL (ไม่บังคับ - ใส่เพื่อให้แจ้งเตือนเข้าแชทเวลาคนส่งสลิป)</label>
-          <input type="text" id="editDiscordWebhook" placeholder="https://discord.com/api/webhooks/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <label class="block text-[11px] text-slate-400 mb-1">Discord Webhook URL (แจ้งเตือนอัตโนมัติเวลาคนส่งสลิป)</label>
+          <input type="text" id="editDiscordWebhook" placeholder="https://discord.com/api/webhooks/..." class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
         </div>
-        <button onclick="saveSettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs py-2.5 rounded-xl transition">
+        <button onclick="saveSettings()" class="pixel-btn w-full bg-[#ffbe2e] hover:bg-[#ffd05b] text-[#07090e] font-bold text-xs py-2.5">
           บันทึกการตั้งค่าทั้งหมด
         </button>
       </div>
 
       <!-- Add Member -->
-      <div class="space-y-2 pt-2 border-t border-slate-800">
-        <p class="text-xs font-medium text-slate-300">2. เพิ่มรายชื่อคนหาร</p>
+      <div class="space-y-2 pt-3 border-t-2 border-[#0d111a]">
+        <p class="text-xs font-bold text-slate-200">2. เพิ่มสมาชิกเข้าตี้</p>
         <div class="flex gap-2">
-          <input type="text" id="newMemberName" placeholder="พิมพ์ชื่อ เช่น หมูก๊อป" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <button onclick="addMember()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-xl">เพิ่ม</button>
+          <input type="text" id="newMemberName" placeholder="พิมพ์ชื่อ เช่น หมูก๊อป" class="flex-1 pixel-box-dark px-3 py-2 text-xs text-white" />
+          <button onclick="addMember()" class="pixel-btn bg-[#2ce874] text-[#07090e] text-xs font-bold px-4 py-2">+ เพิ่ม</button>
         </div>
       </div>
 
       <!-- Reset Cycle -->
-      <div class="pt-2 border-t border-slate-800">
-        <button onclick="resetAllStatuses()" class="w-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-medium py-2.5 rounded-xl transition">
+      <div class="pt-3 border-t-2 border-[#0d111a]">
+        <button onclick="resetAllStatuses()" class="pixel-btn w-full bg-[#ff4d6d] text-white text-xs font-bold py-2.5">
           รีเซ็ตสถานะทุกคนเป็น "ยังไม่จ่าย" (ขึ้นรอบใหม่)
         </button>
       </div>
     </section>
 
     <!-- Footer Credit -->
-    <footer class="text-center pt-2 pb-4 text-[11px] text-slate-500">
-      Engineered by <span class="text-emerald-400 font-semibold">DEAR424</span> • Wi-Fi Shabushi Payment System
+    <footer class="text-center pt-2 pb-4 font-pixel-en text-[10px] text-slate-500">
+      CRAFTED BY <span class="text-[#2ce874]">DEAR424</span> // WI-FI SHABUSHI HUD
     </footer>
 
   </main>
 
   <!-- Slip Preview Modal -->
-  <div id="slipModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeSlipModal()">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-4 space-y-3" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center">
-        <h3 id="slipModalTitle" class="text-sm font-semibold text-white">หลักฐานการโอน</h3>
-        <button onclick="closeSlipModal()" class="text-slate-400 hover:text-white text-xs px-2 py-1 bg-slate-800 rounded-lg">ปิด</button>
+  <div id="slipModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeSlipModal()">
+    <div class="pixel-box max-w-sm w-full p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
+        <h3 id="slipModalTitle" class="text-sm font-bold text-white">หลักฐานการโอน</h3>
+        <button onclick="closeSlipModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
       </div>
-      <img id="slipModalImg" src="" alt="Slip" class="w-full rounded-xl max-h-[65vh] object-contain bg-black" />
+      <img id="slipModalImg" src="" alt="Slip" class="w-full max-h-[65vh] object-contain bg-black border-2 border-[#0d111a]" />
     </div>
   </div>
 
   <!-- Admin PIN Modal -->
-  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-3">
-      <h3 class="text-sm font-semibold text-white text-center">เข้าสู่ระบบแอดมิน (DEAR424)</h3>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="ใส่รหัส PIN" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white text-center tracking-widest" />
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <div class="pixel-box max-w-xs w-full p-5 space-y-3">
+      <h3 class="font-pixel-en text-xs text-[#ffbe2e] text-center">ENTER GM PIN</h3>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="****" class="w-full pixel-box-dark px-3 py-2.5 text-sm text-white text-center tracking-widest" />
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="closePinModal()" class="bg-slate-800 text-slate-300 text-xs py-2 rounded-xl">ยกเลิก</button>
-        <button onclick="verifyAdminPin()" class="bg-emerald-500 text-slate-950 font-bold text-xs py-2 rounded-xl">ยืนยัน</button>
+        <button onclick="closePinModal()" class="pixel-btn bg-slate-700 text-slate-200 text-xs py-2">ยกเลิก</button>
+        <button onclick="verifyAdminPin()" class="pixel-btn bg-[#2ce874] text-[#07090e] font-bold text-xs py-2">ตกลง</button>
       </div>
     </div>
   </div>
@@ -245,7 +328,6 @@
     const SUPABASE_KEY = 'sb_publishable_vSa5eCKR2jdGPbGtZdcw9w_kMW38qlT';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Default Configuration (ธนบดี / dear424)
     const DEFAULT_PROMPTPAY = '0631491193';
     const DEFAULT_PRICE = 88;
 
@@ -260,23 +342,25 @@
     let currentPerPerson = DEFAULT_PRICE;
     let toastTimer = null;
 
-    // --- Custom Toast Notification ---
     function showNotify(message, type = 'success') {
       const toast = document.getElementById('toast');
       const icon = document.getElementById('toastIcon');
       const msg = document.getElementById('toastMsg');
 
-      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 rounded-2xl shadow-2xl border text-xs font-medium flex items-center gap-2.5 toast-show';
+      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 pixel-box text-xs font-semibold flex items-center gap-2.5 toast-show';
 
       if (type === 'error') {
-        toast.classList.add('bg-rose-950/95', 'border-rose-500/50', 'text-rose-100');
-        icon.textContent = '⚠️';
+        toast.style.borderColor = '#ff4d6d';
+        icon.style.color = '#ff4d6d';
+        icon.textContent = '[ERR]';
       } else if (type === 'warn') {
-        toast.classList.add('bg-amber-950/95', 'border-amber-500/50', 'text-amber-100');
-        icon.textContent = '🔔';
+        toast.style.borderColor = '#ffbe2e';
+        icon.style.color = '#ffbe2e';
+        icon.textContent = '[!]';
       } else {
-        toast.classList.add('bg-emerald-950/95', 'border-emerald-500/50', 'text-emerald-100');
-        icon.textContent = '✅';
+        toast.style.borderColor = '#2ce874';
+        icon.style.color = '#2ce874';
+        icon.textContent = '[OK]';
       }
 
       msg.textContent = message;
@@ -336,9 +420,9 @@
       const payload = generatePromptPayPayload(promptpayId, amount);
       new QRCode(qrContainer, {
         text: payload,
-        width: 195,
-        height: 195,
-        colorDark: '#090d16',
+        width: 190,
+        height: 190,
+        colorDark: '#07090e',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
@@ -358,35 +442,39 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = '#07090e';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+      ctx.fillStyle = '#07090e';
       ctx.font = 'bold 24px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Wi-Fi Shabushi • DEAR424', 220, 48);
+      ctx.fillText('WI-FI SHABUSHI • DEAR424', 220, 52);
 
       ctx.fillStyle = '#059669';
       ctx.font = 'bold 30px sans-serif';
-      ctx.fillText(`ยอดโอน ${currentPerPerson.toFixed(2)} บาท`, 220, 90);
+      ctx.fillText(`ยอดโอน ${currentPerPerson.toFixed(2)} บาท`, 220, 94);
 
-      ctx.drawImage(source, 75, 118, 290, 290);
+      ctx.drawImage(source, 75, 120, 290, 290);
 
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(`PromptPay: ${currentSettings.promptpay_id}`, 220, 448);
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#475569';
       ctx.font = '15px sans-serif';
-      ctx.fillText(`${currentSettings.billing_cycle} (ผู้รับ: ธนบดี)`, 220, 480);
+      ctx.fillText(`${currentSettings.billing_cycle} (ธนบดี)`, 220, 480);
 
       const link = document.createElement('a');
       link.download = `QR-WiFi-DEAR424-${currentPerPerson.toFixed(0)}THB.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
-      showNotify('บันทึกรูป QR Code (88.00 ฿) ลงเครื่องแล้ว! เปิดสแกนในแอปธนาคารได้เลย');
+      showNotify('บันทึกรูป QR Code ลงเครื่องแล้ว! เปิดสแกนในแอปธนาคารได้เลย');
     }
 
     function copyPromptPay() {
       if (!currentSettings.promptpay_id) return;
       navigator.clipboard.writeText(currentSettings.promptpay_id);
-      showNotify(`คัดลอกเบอร์พร้อมเพย์ ${currentSettings.promptpay_id} แล้ว (ยอดโอน ${currentPerPerson.toFixed(2)} บาท)`);
+      showNotify(`คัดลอกเบอร์ ${currentSettings.promptpay_id} แล้ว (ยอด ${currentPerPerson.toFixed(2)} บาท)`);
     }
 
     // --- Load Data ---
@@ -394,7 +482,6 @@
       const { data: settingsData } = await db.from('wifi_settings').select('*').eq('id', 1).single();
       if (settingsData) {
         currentSettings = settingsData;
-        // ถ้าฐานข้อมูลยังเป็นค่าตัวอย่างเดิม ให้ใช้เบอร์และราคา 88 บาทของ dear424 ทันที
         if (currentSettings.promptpay_id === '0812345678' || !currentSettings.promptpay_id) {
           currentSettings.promptpay_id = DEFAULT_PROMPTPAY;
           currentSettings.total_amount = DEFAULT_PRICE;
@@ -415,58 +502,62 @@
       document.getElementById('perPersonAmount').textContent = currentPerPerson.toFixed(2);
       document.getElementById('memberCountText').textContent = count;
       document.getElementById('promptpayDisplay').textContent = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
+      document.getElementById('promptpayMini').textContent = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
 
       renderQRCode(currentSettings.promptpay_id, currentPerPerson);
 
-      // Populate Select
       const select = document.getElementById('memberSelect');
       select.innerHTML = '<option value="">-- เลือกชื่อสมาชิก --</option>' +
         members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
 
-      // Populate Admin inputs
       document.getElementById('editCycle').value = currentSettings.billing_cycle || '';
       document.getElementById('editFixedPrice').value = currentPerPerson;
       document.getElementById('editPromptpay').value = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
       document.getElementById('editPin').value = currentSettings.admin_pin || '1234';
       document.getElementById('editDiscordWebhook').value = localStorage.getItem('dear424_discord_webhook') || '';
 
-      // Render Member Cards
       const paidCount = members.filter(m => m.status === 'paid').length;
-      document.getElementById('paidProgress').textContent = `จ่ายแล้ว ${paidCount}/${count}`;
+      document.getElementById('paidProgress').textContent = `${paidCount}/${count} PAID`;
 
       const list = document.getElementById('memberList');
       if (count === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">ยังไม่มีรายชื่อ (แอดมินกดเพิ่มรายชื่อได้เลย)</p>';
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีรายชื่อ (แอดมินกดเพิ่มรายชื่อได้เลย)</p>';
         return;
       }
 
-      list.innerHTML = members.map(m => {
+      list.innerHTML = members.map((m, idx) => {
         let badge = '';
+        let statusDot = '';
         if (m.status === 'paid') {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">จ่ายแล้ว ✓</span>';
+          statusDot = 'bg-[#2ce874]';
+          badge = '<span class="font-pixel-en px-2 py-0.5 text-[10px] font-bold bg-[#2ce874]/15 text-[#2ce874] border border-[#2ce874]">PAID ✓</span>';
         } else if (m.status === 'pending') {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">รอตรวจสอบ ⏳</span>';
+          statusDot = 'bg-[#ffbe2e] animate-pulse';
+          badge = '<span class="font-pixel-en px-2 py-0.5 text-[10px] font-bold bg-[#ffbe2e]/15 text-[#ffbe2e] border border-[#ffbe2e]">WAIT...</span>';
         } else {
-          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ยังไม่จ่าย</span>';
+          statusDot = 'bg-[#ff4d6d]';
+          badge = '<span class="font-pixel-en px-2 py-0.5 text-[10px] font-bold bg-[#ff4d6d]/15 text-[#ff4d6d] border border-[#ff4d6d]">UNPAID</span>';
         }
 
         const slipBtn = m.slip_url
-          ? `<button onclick="openSlipModal('${m.name}', '${m.slip_url}')" class="text-[11px] text-cyan-400 underline ml-2 font-medium">ดูสลิป</button>`
+          ? `<button onclick="openSlipModal('${m.name}', '${m.slip_url}')" class="text-[11px] text-[#38bdf8] underline ml-2 font-semibold">[ดูสลิป]</button>`
           : '';
 
         const adminActions = isAdmin ? `
-          <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800/80">
-            <button onclick="setStatus(${m.id}, 'paid')" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/50 font-medium">ยืนยันจ่าย</button>
-            <button onclick="setStatus(${m.id}, 'unpaid')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">ยังไม่จ่าย</button>
-            <button onclick="deleteMember(${m.id})" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600/40 ml-auto">ลบ</button>
+          <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800">
+            <button onclick="setStatus(${m.id}, 'paid')" class="pixel-btn text-[11px] px-2.5 py-1 bg-[#2ce874] text-[#07090e] font-bold">ยืนยันจ่าย</button>
+            <button onclick="setStatus(${m.id}, 'unpaid')" class="pixel-btn text-[11px] px-2.5 py-1 bg-slate-700 text-slate-200">ยังไม่จ่าย</button>
+            <button onclick="deleteMember(${m.id})" class="pixel-btn text-[11px] px-2.5 py-1 bg-[#ff4d6d] text-white ml-auto">ลบ</button>
           </div>
         ` : '';
 
         return `
-          <div class="bg-slate-950/75 border border-slate-800/90 rounded-2xl p-3.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center">
-                <span class="font-medium text-sm text-white">${m.name}</span>
+          <div class="pixel-box-dark p-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 shrink-0 ${statusDot}"></span>
+                <span class="font-pixel-en text-[10px] text-slate-500">#${String(idx + 1).padStart(2, '0')}</span>
+                <span class="font-semibold text-sm text-white truncate">${m.name}</span>
                 ${slipBtn}
               </div>
               ${badge}
@@ -531,7 +622,7 @@
         showNotify('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'ส่งสลิปยืนยันการโอน';
+        btn.textContent = 'ส่งสลิปแจ้งโอนทันที ►';
       }
     }
 
@@ -551,7 +642,7 @@
         isAdmin = true;
         closePinModal();
         document.getElementById('adminPanel').classList.remove('hidden');
-        document.getElementById('adminBtn').textContent = 'แอดมิน (ON)';
+        document.getElementById('adminBtn').textContent = 'GM: ON';
         showNotify('เข้าสู่โหมดแอดมิน DEAR424 แล้ว');
         renderUI();
       } else {
@@ -561,7 +652,7 @@
     function logoutAdmin() {
       isAdmin = false;
       document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('adminBtn').textContent = 'แอดมิน';
+      document.getElementById('adminBtn').textContent = 'ADMIN';
       showNotify('ออกจากโหมดแอดมินแล้ว', 'warn');
       renderUI();
     }
@@ -589,7 +680,7 @@
       const { error } = await db.from('wifi_members').insert([{ name, status: 'unpaid' }]);
       if (error) return showNotify('เพิ่มรายชื่อไม่สำเร็จ: ' + error.message, 'error');
       nameInput.value = '';
-      showNotify(`เพิ่ม "${name}" เข้าระบบเรียบร้อย`);
+      showNotify(`เพิ่ม "${name}" เข้าตี้เรียบร้อย`);
       await loadData();
     }
 
@@ -600,7 +691,7 @@
     }
 
     async function deleteMember(id) {
-      if (!confirm('ลบรายชื่อนี้ออกจากกลุ่มหาร?')) return;
+      if (!confirm('ลบรายชื่อนี้ออกจากตี้?')) return;
       await db.from('wifi_members').delete().eq('id', id);
       showNotify('ลบรายชื่อเรียบร้อย', 'warn');
       await loadData();
