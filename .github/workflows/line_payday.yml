@@ -1,0 +1,29 @@
+name: LINE Payday Wi-Fi Alert
+
+on:
+  schedule:
+    # ส่งอัตโนมัติทุกวันที่ 25 ของเดือน เวลา 09:00 น. (เวลาไทย)
+    - cron: '0 2 25 * *'
+  workflow_dispatch:
+
+jobs:
+  notify-line:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send LINE Push Message
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+          LINE_GROUP_ID: ${{ secrets.LINE_GROUP_ID }}
+        run: |
+          curl -X POST https://api.line.me/v2/bot/message/push \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $LINE_TOKEN" \
+          -d '{
+            "to": "'"$LINE_GROUP_ID"'",
+            "messages": [
+              {
+                "type": "text",
+                "text": "📢 เงินเดือนออกแล้วกำลังพล! ได้เวลาหารค่า Wi-Fi Shabushi\n💰 ยอดคนละ 88.00 บาท\n🎖️ ใครโอนคนแรกรับยศ พันเอก (ผู้พัน) โอนช้าสุดเป็น พลทหาร!\n👉 สแกน QR และส่งสลิปได้ที่: https://dear424.github.io/Wi-Fi-dee/"
+              }
+            ]
+          }'
