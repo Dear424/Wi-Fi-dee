@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wi-Fi Shabushi | ระบบหารค่าอินเทอร์เน็ต</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #0f172a; color: #f8fafc; }
+    .glass { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(148, 163, 184, 0.15); }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass border-b border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-bold text-lg shadow-lg shadow-emerald-500/20">
+          W
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight text-white">Wi-Fi Shabushi</h1>
+          <p id="headerCycle" class="text-xs text-emerald-400">กำลังโหลดข้อมูล...</p>
+        </div>
+      </div>
+      <button onclick="toggleAdminModal()" id="adminBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+        โหมดแอดมิน
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Bill Summary Card -->
+    <section class="glass rounded-2xl p-5 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl"></div>
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-slate-400">ยอดชำระต่อคน</span>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="perPersonAmount" class="text-4xl font-bold text-emerald-400">0.00</span>
+            <span class="text-sm text-slate-300">บาท</span>
+          </div>
+        </div>
+        <div class="text-right text-xs text-slate-400 space-y-1 bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-800">
+          <div>ยอดบิลรวม: <span id="totalAmountText" class="text-white font-medium">0</span> ฿</div>
+          <div>จำนวนคนหาร: <span id="memberCountText" class="text-white font-medium">0</span> คน</div>
+        </div>
+      </div>
+
+      <!-- PromptPay QR Zone -->
+      <div class="bg-white rounded-2xl p-4 text-slate-900 flex flex-col items-center shadow-inner">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-[11px] font-semibold tracking-wide">PromptPay พร้อมเพย์</span>
+          <span class="text-xs font-medium text-slate-500">สแกนจ่ายยอดตรงอัตโนมัติ</span>
+        </div>
+
+        <div id="qrcode" class="p-2 bg-white rounded-xl border border-slate-200 my-1"></div>
+
+        <p class="text-xs text-slate-500 mt-1">หมายเลขพร้อมเพย์: <span id="promptpayDisplay" class="font-semibold text-slate-800">-</span></p>
+
+        <div class="grid grid-cols-2 gap-2 w-full mt-3">
+          <button onclick="downloadQR()" class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-medium py-2.5 px-3 rounded-xl shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            บันทึกรูป QR
+          </button>
+          <button onclick="copyPromptPay()" class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 text-xs font-medium py-2.5 px-3 rounded-xl border border-slate-300 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            คัดลอกเลขบัญชี
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload Slip Section -->
+    <section class="glass rounded-2xl p-5 shadow-xl space-y-3">
+      <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+        แจ้งโอนเงิน / แนบสลิป
+      </h2>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">เลือกชื่อของคุณ</label>
+          <select id="memberSelect" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="">-- เลือกชื่อสมาชิก --</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">เลือกรูปสลิปโอนเงิน</label>
+          <input type="file" id="slipFile" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-800 file:text-emerald-400 hover:file:bg-slate-700 bg-slate-900 border border-slate-700 rounded-xl p-1.5" />
+        </div>
+        <button onclick="uploadSlip()" id="uploadBtn" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition">
+          ส่งสลิปแจ้งโอน
+        </button>
+      </div>
+    </section>
+
+    <!-- Members Status List -->
+    <section class="glass rounded-2xl p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          สถานะการจ่ายเงินสมาชิก
+        </h2>
+        <span id="paidProgress" class="text-xs text-slate-400">จ่ายแล้ว 0/0</span>
+      </div>
+      <div id="memberList" class="space-y-2.5">
+        <p class="text-xs text-slate-500 text-center py-4">กำลังโหลดรายชื่อ...</p>
+      </div>
+    </section>
+
+    <!-- Admin Panel (Hidden until unlocked) -->
+    <section id="adminPanel" class="hidden glass rounded-2xl p-5 shadow-xl border border-amber-500/30 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="font-semibold text-sm text-amber-400">แผงควบคุมแอดมิน</h2>
+        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white">ออกจากโหมดแอดมิน</button>
+      </div>
+
+      <!-- Bill Settings -->
+      <div class="space-y-2.5">
+        <p class="text-xs font-medium text-slate-300">1. ตั้งค่ารอบบิลและพร้อมเพย์</p>
+        <input type="text" id="editCycle" placeholder="ชื่อรอบบิล เช่น รอบเดือน ธ.ค. 2569" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="editTotal" placeholder="ยอดบิลรวม (บาท)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="text" id="editPromptpay" placeholder="เบอร์/เลขบัตรพร้อมเพย์" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <input type="text" id="editPin" placeholder="รหัส PIN แอดมิน" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <button onclick="saveSettings()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs py-2 rounded-xl transition">
+          บันทึกการตั้งค่าบิล
+        </button>
+      </div>
+
+      <!-- Add Member -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <p class="text-xs font-medium text-slate-300">2. เพิ่มรายชื่อคนหาร</p>
+        <div class="flex gap-2">
+          <input type="text" id="newMemberName" placeholder="พิมพ์ชื่อ เช่น หมูก๊อป" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="addMember()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-xl">เพิ่ม</button>
+        </div>
+      </div>
+
+      <!-- Reset Cycle -->
+      <div class="pt-2 border-t border-slate-800">
+        <button onclick="resetAllStatuses()" class="w-full bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-medium py-2 rounded-xl transition">
+          รีเซ็ตสถานะทุกคนเป็น "ยังไม่จ่าย" (ขึ้นรอบใหม่)
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Slip Preview Modal -->
+  <div id="slipModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeSlipModal()">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-4 space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center">
+        <h3 id="slipModalTitle" class="text-sm font-semibold text-white">หลักฐานการโอน</h3>
+        <button onclick="closeSlipModal()" class="text-slate-400 hover:text-white text-sm">ปิด</button>
+      </div>
+      <img id="slipModalImg" src="" alt="Slip" class="w-full rounded-xl max-h-[65vh] object-contain bg-black" />
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-3">
+      <h3 class="text-sm font-semibold text-white">ใส่รหัส PIN แอดมิน</h3>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="รหัส PIN" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white text-center tracking-widest" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closePinModal()" class="bg-slate-800 text-slate-300 text-xs py-2 rounded-xl">ยกเลิก</button>
+        <button onclick="verifyAdminPin()" class="bg-emerald-500 text-slate-950 font-semibold text-xs py-2 rounded-xl">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Supabase Connection
+    const SUPABASE_URL = 'https://vaqsbjwqytfkvghkgqej.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_vSa5eCKR2jdGPbGtZdcw9w_kMW38qlT';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentSettings = { billing_cycle: '', total_amount: 0, promptpay_id: '', admin_pin: '1234' };
+    let members = [];
+    let isAdmin = false;
+    let currentPerPerson = 0;
+
+    // --- PromptPay EMVCo QR Payload Generator ---
+    function crc16(data) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < data.length; i++) {
+        crc ^= data.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        }
+      }
+      return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function formatTLV(tag, value) {
+      return tag + value.length.toString().padStart(2, '0') + value;
+    }
+
+    function generatePromptPayPayload(target, amount) {
+      const clean = target.replace(/[^0-9]/g, '');
+      let accTag = '';
+      if (clean.length === 10) {
+        accTag = formatTLV('01', '0066' + clean.substring(1));
+      } else if (clean.length === 13) {
+        accTag = formatTLV('02', clean);
+      } else {
+        accTag = formatTLV('03', clean);
+      }
+
+      const merchantInfo = formatTLV('29', formatTLV('00', 'A000000677010111') + accTag);
+      const amountStr = Number(amount).toFixed(2);
+      let payload =
+        formatTLV('00', '01') +
+        formatTLV('01', Number(amount) > 0 ? '12' : '11') +
+        merchantInfo +
+        formatTLV('53', '764') +
+        (Number(amount) > 0 ? formatTLV('54', amountStr) : '') +
+        formatTLV('58', 'TH') +
+        '6304';
+
+      return payload + crc16(payload);
+    }
+
+    function renderQRCode(promptpayId, amount) {
+      const qrContainer = document.getElementById('qrcode');
+      qrContainer.innerHTML = '';
+      if (!promptpayId) return;
+      const payload = generatePromptPayPayload(promptpayId, amount);
+      new QRCode(qrContainer, {
+        text: payload,
+        width: 190,
+        height: 190,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function downloadQR() {
+      const qrCanvas = document.querySelector('#qrcode canvas');
+      const qrImg = document.querySelector('#qrcode img');
+      const source = qrCanvas || qrImg;
+      if (!source) return alert('ยังไม่มีข้อมูล QR Code');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 420;
+      canvas.height = 500;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Wi-Fi Shabushi', 210, 48);
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`ยอดโอน ${currentPerPerson.toFixed(2)} บาท`, 210, 88);
+
+      ctx.drawImage(source, 65, 115, 290, 290);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(`PromptPay: ${currentSettings.promptpay_id}`, 210, 445);
+      ctx.font = '15px sans-serif';
+      ctx.fillText(currentSettings.billing_cycle, 210, 475);
+
+      const link = document.createElement('a');
+      link.download = `QR-WiFi-${currentPerPerson.toFixed(0)}THB.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function copyPromptPay() {
+      if (!currentSettings.promptpay_id) return;
+      navigator.clipboard.writeText(currentSettings.promptpay_id);
+      alert('คัดลอกหมายเลขพร้อมเพย์แล้ว: ' + currentSettings.promptpay_id);
+    }
+
+    // --- Load Data ---
+    async function loadData() {
+      const { data: settingsData } = await db.from('wifi_settings').select('*').eq('id', 1).single();
+      if (settingsData) currentSettings = settingsData;
+
+      const { data: membersData } = await db.from('wifi_members').select('*').order('id', { ascending: true });
+      members = membersData || [];
+
+      renderUI();
+    }
+
+    function renderUI() {
+      const count = members.length;
+      const total = Number(currentSettings.total_amount || 0);
+      currentPerPerson = count > 0 ? Math.ceil((total / count) * 100) / 100 : 0;
+
+      document.getElementById('headerCycle').textContent = currentSettings.billing_cycle || 'รอบปัจจุบัน';
+      document.getElementById('perPersonAmount').textContent = currentPerPerson.toFixed(2);
+      document.getElementById('totalAmountText').textContent = total.toLocaleString();
+      document.getElementById('memberCountText').textContent = count;
+      document.getElementById('promptpayDisplay').textContent = currentSettings.promptpay_id || '-';
+
+      renderQRCode(currentSettings.promptpay_id, currentPerPerson);
+
+      // Populate Select
+      const select = document.getElementById('memberSelect');
+      select.innerHTML = '<option value="">-- เลือกชื่อสมาชิก --</option>' +
+        members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+      // Populate Admin inputs
+      document.getElementById('editCycle').value = currentSettings.billing_cycle || '';
+      document.getElementById('editTotal').value = currentSettings.total_amount || 0;
+      document.getElementById('editPromptpay').value = currentSettings.promptpay_id || '';
+      document.getElementById('editPin').value = currentSettings.admin_pin || '1234';
+
+      // Render Member Cards
+      const paidCount = members.filter(m => m.status === 'paid').length;
+      document.getElementById('paidProgress').textContent = `จ่ายแล้ว ${paidCount}/${count}`;
+
+      const list = document.getElementById('memberList');
+      if (count === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">ยังไม่มีรายชื่อ (แอดมินกดเพิ่มรายชื่อได้เลย)</p>';
+        return;
+      }
+
+      list.innerHTML = members.map(m => {
+        let badge = '';
+        if (m.status === 'paid') {
+          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">จ่ายแล้ว</span>';
+        } else if (m.status === 'pending') {
+          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">รอตรวจสอบ</span>';
+        } else {
+          badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-500/15 text-rose-400 border border-rose-500/30">ยังไม่จ่าย</span>';
+        }
+
+        const slipBtn = m.slip_url
+          ? `<button onclick="openSlipModal('${m.name}', '${m.slip_url}')" class="text-[11px] text-cyan-400 underline ml-2">ดูสลิป</button>`
+          : '';
+
+        const adminActions = isAdmin ? `
+          <div class="flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-800/80">
+            <button onclick="setStatus(${m.id}, 'paid')" class="text-[11px] px-2 py-1 rounded bg-emerald-600/30 text-emerald-300 hover:bg-emerald-600/50">ยืนยันจ่าย</button>
+            <button onclick="setStatus(${m.id}, 'unpaid')" class="text-[11px] px-2 py-1 rounded bg-slate-700 text-slate-300 hover:bg-slate-600">ยังไม่จ่าย</button>
+            <button onclick="deleteMember(${m.id})" class="text-[11px] px-2 py-1 rounded bg-rose-600/20 text-rose-300 hover:bg-rose-600/40 ml-auto">ลบ</button>
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center">
+                <span class="font-medium text-sm text-white">${m.name}</span>
+                ${slipBtn}
+              </div>
+              ${badge}
+            </div>
+            ${adminActions}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Upload Slip ---
+    async function uploadSlip() {
+      const memberId = document.getElementById('memberSelect').value;
+      const fileInput = document.getElementById('slipFile');
+      const file = fileInput.files[0];
+
+      if (!memberId) return alert('กรุณาเลือกชื่อของคุณก่อนครับ');
+      if (!file) return alert('กรุณาเลือกรูปสลิปก่อนครับ');
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังอัปโหลดสลิป...';
+
+      try {
+        const ext = file.name.split('.').pop();
+        const fileName = `slip_${memberId}_${Date.now()}.${ext}`;
+
+        const { error: upErr } = await db.storage.from('slips').upload(fileName, file);
+        if (upErr) throw upErr;
+
+        const { data: pubData } = db.storage.from('slips').getPublicUrl(fileName);
+
+        const { error: dbErr } = await db.from('wifi_members')
+          .update({ status: 'pending', slip_url: pubData.publicUrl, updated_at: new Date().toISOString() })
+          .eq('id', memberId);
+        if (dbErr) throw dbErr;
+
+        fileInput.value = '';
+        alert('ส่งสลิปเรียบร้อย! สถานะเปลี่ยนเป็นรอตรวจสอบแล้ว');
+        await loadData();
+      } catch (err) {
+        alert('เกิดข้อผิดพลาด: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ส่งสลิปแจ้งโอน';
+      }
+    }
+
+    // --- Admin Controls ---
+    function toggleAdminModal() {
+      if (isAdmin) {
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+      }
+    }
+    function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
+    function verifyAdminPin() {
+      const pin = document.getElementById('pinInput').value;
+      if (pin === (currentSettings.admin_pin || '1234')) {
+        isAdmin = true;
+        closePinModal();
+        document.getElementById('adminPanel').classList.remove('hidden');
+        document.getElementById('adminBtn').textContent = 'แอดมิน (เปิดอยู่)';
+        renderUI();
+      } else {
+        alert('รหัส PIN ไม่ถูกต้อง');
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('adminBtn').textContent = 'โหมดแอดมิน';
+      renderUI();
+    }
+
+    async function saveSettings() {
+      const payload = {
+        billing_cycle: document.getElementById('editCycle').value.trim(),
+        total_amount: Number(document.getElementById('editTotal').value || 0),
+        promptpay_id: document.getElementById('editPromptpay').value.trim(),
+        admin_pin: document.getElementById('editPin').value.trim() || '1234'
+      };
+      const { error } = await db.from('wifi_settings').update(payload).eq('id', 1);
+      if (error) return alert('บันทึกไม่สำเร็จ: ' + error.message);
+      alert('บันทึกการตั้งค่าบิลแล้ว');
+      await loadData();
+    }
+
+    async function addMember() {
+      const nameInput = document.getElementById('newMemberName');
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const { error } = await db.from('wifi_members').insert([{ name, status: 'unpaid' }]);
+      if (error) return alert('เพิ่มรายชื่อไม่สำเร็จ: ' + error.message);
+      nameInput.value = '';
+      await loadData();
+    }
+
+    async function setStatus(id, status) {
+      await db.from('wifi_members').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+      await loadData();
+    }
+
+    async function deleteMember(id) {
+      if (!confirm('ลบรายชื่อนี้ออกจากกลุ่มหาร?')) return;
+      await db.from('wifi_members').delete().eq('id', id);
+      await loadData();
+    }
+
+    async function resetAllStatuses() {
+      if (!confirm('รีเซ็ตสถานะทุกคนเป็น "ยังไม่จ่าย" และล้างสลิปเก่าสำหรับรอบเดือนใหม่?')) return;
+      await db.from('wifi_members').update({ status: 'unpaid', slip_url: '' }).neq('id', 0);
+      await loadData();
+    }
+
+    function openSlipModal(name, url) {
+      document.getElementById('slipModalTitle').textContent = 'สลิปของ ' + name;
+      document.getElementById('slipModalImg').src = url;
+      document.getElementById('slipModal').classList.remove('hidden');
+    }
+    function closeSlipModal() { document.getElementById('slipModal').classList.add('hidden'); }
+
+    loadData();
+  </script>
+</body>
+</html>
