@@ -15,7 +15,7 @@ jobs:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
           LINE_GROUP_ID: ${{ secrets.LINE_GROUP_ID }}
         run: |
-          curl -X POST https://api.line.me/v2/bot/message/push \
+          curl -f -s -S -X POST https://api.line.me/v2/bot/message/push \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer $LINE_TOKEN" \
           -d '{
@@ -23,7 +23,7 @@ jobs:
             "messages": [
               {
                 "type": "text",
-                "text": "📢 เงินเดือนออกแล้วกำลังพล! ได้เวลาหารค่า Wi-Fi Shabushi\n💰 ยอดคนละ 88.00 บาท\n🎖️ ใครโอนคนแรกรับยศ พันเอก (ผู้พัน) โอนช้าสุดเป็น พลทหาร!\n👉 สแกน QR และส่งสลิปได้ที่: https://dear424.github.io/Wi-Fi-dee/"
+                "text": "📢 เงินเดือนออกแล้วกำลังพล! ได้เวลาหารค่า Wi-Fi Shabushi\n💰 ยอดคนละ 88.00 บาท\n🎖️ ใครโอนคนแรกรับยศ พันเอก (ผู้พัน) โอนช้าสุดเป็น พลทหาร!\n👉 กดเข้าเว็บสแกน QR และส่งสลิปได้เลย:\nhttps://dear424.github.io/Wi-Fi-dee/"
               }
             ]
           }'
