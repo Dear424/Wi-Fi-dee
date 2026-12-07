@@ -329,6 +329,18 @@
     </div>
   </div>
 
+  <!-- QR Image Preview Modal (Fallback for iOS Safari) -->
+  <div id="qrPreviewModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4" onclick="closeQrPreviewModal()">
+    <div class="pixel-box max-w-xs w-full p-4 space-y-3 text-center" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
+        <h3 class="text-xs font-bold text-[#2ce874]">แตะค้างที่รูปเพื่อบันทึกลงเครื่อง</h3>
+        <button onclick="closeQrPreviewModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
+      </div>
+      <img id="qrPreviewImg" src="" alt="QR Code" class="w-full bg-white border-2 border-[#0d111a]" />
+      <p class="text-[11px] text-slate-300">กดค้างที่รูป QR ด้านบน แล้วเลือก <span class="text-[#ffbe2e] font-bold">"บันทึกรูปภาพ"</span></p>
+    </div>
+  </div>
+
   <!-- History Archive Modal -->
   <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeHistoryModal()">
     <div class="pixel-box max-w-md w-full p-4 space-y-3 max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
@@ -429,7 +441,6 @@
       }
 
       if (rankIndex === 0) {
-        // อันดับ 1: พันเอก (ผู้พัน) - ช่อชัยพฤกษ์ + ดาว 3 ดวง
         return {
           title: 'พันเอก (ผู้พันสายเปย์)',
           shortTitle: 'พันเอก',
@@ -450,7 +461,6 @@
       }
 
       if (rankIndex === 1) {
-        // อันดับ 2: ร้อยเอก (ผู้กอง) - ดาว 3 ดวง
         return {
           title: 'ร้อยเอก (ผู้กอง)',
           shortTitle: 'ร้อยเอก',
@@ -469,7 +479,6 @@
       }
 
       if (rankIndex === 2) {
-        // อันดับ 3: ร้อยโท (หมวด) - ดาว 2 ดวง
         return {
           title: 'ร้อยโท (หมวด)',
           shortTitle: 'ร้อยโท',
@@ -487,7 +496,6 @@
       }
 
       if (rankIndex === 3) {
-        // อันดับ 4: จ่าสิบเอก (จ่ากองร้อย) - 3 บั้ง + โค้งล่าง
         return {
           title: 'จ่าสิบเอก (จ่ากองร้อย)',
           shortTitle: 'จ่าสิบเอก',
@@ -506,7 +514,6 @@
         };
       }
 
-      // อันดับ 5 ขึ้นไป: สิบเอก (หมู่) - 3 บั้ง
       return {
         title: `สิบเอก (หมู่ลำดับ ${rankIndex + 1})`,
         shortTitle: 'สิบเอก',
@@ -524,13 +531,13 @@
       };
     }
 
-    // --- Anti-Troll Slip Image Validator ---
+    // --- Anti-Troll Slip Image Validator (Fixed for Krungthai 764x971) ---
     function validateSlipImage(file) {
       return new Promise((resolve) => {
         if (!file.type.startsWith('image/')) {
           return resolve({ ok: false, reason: 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาแนบสลิปโอนเงินเท่านั้น' });
         }
-        if (file.size < 15 * 1024) {
+        if (file.size < 10 * 1024) {
           return resolve({ ok: false, reason: 'ไฟล์เล็กเกินไป ไม่เหมือนสลิปโอนเงินจริง' });
         }
 
@@ -539,8 +546,8 @@
         img.onload = () => {
           URL.revokeObjectURL(objectUrl);
           const ratio = img.height / img.width;
-          // สลิปธนาคารมือถือเป็นแนวตั้งยาว (สัดส่วนความสูงต่อความกว้าง >= 1.4)
-          if (ratio < 1.38) {
+          // ปรับให้รองรับสลิปกรุงไทย (764x971 = 1.27) และสลิปแนวตั้งทุกธนาคาร (>= 1.1)
+          if (ratio < 1.1) {
             resolve({
               ok: false,
               reason: `รูปทรงไม่เหมือนสลิปโอนเงิน (${img.width}x${img.height}) กรุณาอัปโหลดรูปสลิปแนวตั้งจากแอปธนาคารเท่านั้น!`
@@ -613,6 +620,7 @@
       });
     }
 
+    // --- Download QR (Fixed for iPhone / iPad Safari) ---
     function downloadQR() {
       const qrCanvas = document.querySelector('#qrcode canvas');
       const qrImg = document.querySelector('#qrcode img');
@@ -649,11 +657,47 @@
       ctx.font = '15px sans-serif';
       ctx.fillText(`${currentSettings.billing_cycle} (ธนบดี)`, 220, 480);
 
-      const link = document.createElement('a');
-      link.download = `QR-WiFi-DEAR424-${currentPerPerson.toFixed(0)}THB.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showNotify('บันทึกรูป QR Code ลงเครื่องแล้ว! เปิดสแกนในแอปธนาคารได้เลย');
+      const fileName = `QR-WiFi-DEAR424-${currentPerPerson.toFixed(0)}THB.png`;
+      const dataUrl = canvas.toDataURL('image/png');
+
+      canvas.toBlob(async (blob) => {
+        // 1. ลองใช้ระบบ Share Sheet ของ iOS เพื่อให้กด "บันทึกรูปภาพ" ลงแอป Photos ได้เลย
+        if (blob && navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'PromptPay QR - WI-FI SHABUSHI'
+              });
+              showNotify('บันทึกรูป QR เรียบร้อย!');
+              return;
+            } catch (err) {
+              if (err.name === 'AbortError') return;
+            }
+          }
+        }
+
+        // 2. Fallback สำหรับ Desktop หรือ Safari ที่ไม่รองรับ canShare: เปิดรูปในหน้าต่างให้กดค้างบันทึกได้ทันที
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          document.getElementById('qrPreviewImg').src = dataUrl;
+          document.getElementById('qrPreviewModal').classList.remove('hidden');
+          showNotify('แตะค้างที่รูป QR แล้วกด "บันทึกรูปภาพ"', 'warn');
+        } else {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showNotify('บันทึกรูป QR Code ลงเครื่องแล้ว!');
+        }
+      }, 'image/png');
+    }
+
+    function closeQrPreviewModal() {
+      document.getElementById('qrPreviewModal').classList.add('hidden');
     }
 
     function copyPromptPay() {
@@ -693,7 +737,6 @@
     }
 
     function getSortedRankedMembers() {
-      // แยกคนที่โอนแล้ว (paid / pending) เรียงตามเวลา paid_at ก่อน -> ที่เหลือเป็นพลทหาร
       const paidOrPending = members
         .filter(m => m.status === 'paid' || m.status === 'pending')
         .sort((a, b) => {
@@ -832,7 +875,6 @@
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบสลิป...';
 
-      // 1. ตรวจสอบว่าเป็นรูปสลิปแนวตั้งจริง ไม่ใช่รูปมีม/รูปปั่น
       const check = await validateSlipImage(file);
       if (!check.ok) {
         btn.disabled = false;
@@ -846,7 +888,7 @@
 
       try {
         const ext = file.name.split('.').pop() || 'jpg';
-        const monthFolder = new Date().toISOString().slice(0, 7); // เช่น 2026-11
+        const monthFolder = new Date().toISOString().slice(0, 7);
         const fileName = `${monthFolder}/slip_${memberId}_${Date.now()}.${ext}`;
 
         const { error: upErr } = await db.storage.from('slips').upload(fileName, file);
@@ -855,7 +897,6 @@
         const { data: pubData } = db.storage.from('slips').getPublicUrl(fileName);
         const nowIso = new Date().toISOString();
 
-        // เก็บเวลาโอนครั้งแรกไว้จัดอันดับยศ (ถ้าอัปซ้ำจะไม่เสียอันดับเดิม)
         const paidAtValue = memberObj && memberObj.paid_at ? memberObj.paid_at : nowIso;
 
         const { error: dbErr } = await db.from('wifi_members')
@@ -881,7 +922,7 @@
       }
     }
 
-    // --- Archive & Reset Cycle (Save History + Slips Forever) ---
+    // --- Archive & Reset Cycle ---
     async function archiveAndResetCycle() {
       const roundName = currentSettings.billing_cycle || `รอบเดือน ${new Date().toISOString().slice(0, 7)}`;
       if (!confirm(`ยืนยัน "เสร็จสิ้นรอบ ${roundName}"?\n\nระบบจะบันทึกชื่อ ยศทหาร และรูปสลิปของทุกคนเก็บไว้ในหน้าประวัติย้อนหลัง และเคลียร์กระดานเพื่อเริ่มรอบเดือนใหม่`)) {
@@ -903,11 +944,9 @@
           slip_url: m.slip_url || ''
         }));
 
-        // 1. บันทึกลงตารางประวัติ wifi_history
         const { error: histErr } = await db.from('wifi_history').insert(archiveRows);
         if (histErr) throw histErr;
 
-        // 2. เคลียร์กระดานปัจจุบัน (โดยไม่ลบไฟล์รูปใน Storage)
         const { error: resetErr } = await db.from('wifi_members')
           .update({ status: 'unpaid', slip_url: '', paid_at: null })
           .neq('id', 0);
