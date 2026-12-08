@@ -65,7 +65,23 @@
         0px 0px 0px #06080d;
     }
 
-    .pixel-art-img {
+    /* ครอปเฉพาะตัวแมวดำใหญ่ตรงกลางที่มีป้ายชื่อ "เฉาก๊วย" */
+    .cat-crop-frame {
+      width: 100%;
+      height: 155px;
+      overflow: hidden;
+      position: relative;
+      background-color: #f4f1ea;
+      border: 2px solid #07090e;
+    }
+
+    .cat-crop-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 48% 36%;
+      transform: scale(1.85);
+      transform-origin: 48% 36%;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
@@ -127,24 +143,28 @@
         RANK
       </div>
       <div class="text-xs text-slate-200 leading-relaxed">
-        โอนไวติดยศ <span class="text-[#ffbe2e] font-bold">ผู้พัน (พันเอก)</span> โอนช้าสุดเป็น <span class="text-slate-400 font-bold">พลทหาร</span>! สแกน QR ยอด <span class="text-[#2ce874] font-bold underline">88.00 บาท</span> แล้วแนบสลิปจริงเท่านั้น <span class="text-[#ffbe2e] blink">▼</span>
+        โอนไวติดยศ <span class="text-[#ffbe2e] font-bold">ผู้พัน (พันเอก)</span> ชื่อเด้งขึ้นท็อปเทียร์ทันที! โอนช้าสุดเป็น <span class="text-slate-400 font-bold">พลทหาร</span> ยอด <span class="text-[#2ce874] font-bold underline">88.00 บาท</span> <span class="text-[#ffbe2e] blink">▼</span>
       </div>
     </div>
 
     <!-- Character + Bill Status Card -->
     <section class="pixel-box p-4 sm:p-5 space-y-4">
       <div class="grid grid-cols-12 gap-3 items-stretch">
-        <!-- Left: Full-body Character Frame -->
-        <div class="col-span-5 pixel-box-dark p-2 flex flex-col items-center justify-between relative min-h-[210px]">
-          <span class="font-pixel-en text-[9px] text-slate-400 self-start">LV.22 HOST</span>
-          <img
-            src="5F4C3532-897C-4330-8540-FBF33AD01545.png"
-            alt="DEAR424 Character"
-            onerror="this.style.display='none'"
-            class="pixel-art-img w-full h-44 object-contain my-auto"
-          />
-          <span class="font-pixel-en text-[10px] text-[#2ce874] bg-[#07090e] px-2 py-0.5 border border-[#2ce874]/40 w-full text-center truncate">
-            DEAR424
+        <!-- Left: Cropped Black Cat Boss Frame -->
+        <div class="col-span-5 pixel-box-dark p-2 flex flex-col items-center justify-between relative min-h-[215px]">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="font-pixel-en text-[9px] text-[#ffbe2e]">BOSS CAT</span>
+            <span class="text-[9px] text-slate-400">LV.99</span>
+          </div>
+          <div class="cat-crop-frame my-auto">
+            <img
+              src="cat_boss.png"
+              alt="เฉาก๊วย"
+              class="cat-crop-img"
+            />
+          </div>
+          <span class="text-[11px] font-bold text-[#2ce874] bg-[#07090e] px-2 py-0.5 border border-[#2ce874]/40 w-full text-center truncate mt-1.5">
+            เฉาก๊วย • DEAR424
           </span>
         </div>
 
@@ -186,9 +206,16 @@
           <span class="text-xs font-bold text-slate-700">ยอด 88.00 บาท</span>
         </div>
 
-        <div id="qrcode" class="p-2 bg-white border-2 border-slate-900 my-1"></div>
+        <!-- Hidden raw generator container -->
+        <div id="qrcodeHidden" class="hidden"></div>
+        <!-- Real <img> QR Card so long-press & download work on all mobile browsers -->
+        <img id="qrReadyImage" src="" alt="PromptPay QR Code" class="w-52 h-auto border-2 border-slate-900 my-1 bg-white" />
 
-        <p class="text-xs text-slate-600 mt-1.5">
+        <p class="text-[11px] text-slate-500 mt-1">
+          (กดปุ่มด้านล่าง หรือแตะค้างที่รูป QR เพื่อบันทึกลงเครื่อง)
+        </p>
+
+        <p class="text-xs text-slate-700 mt-1">
           เบอร์พร้อมเพย์: <span id="promptpayDisplay" class="font-pixel-en font-bold text-slate-950">0631491193</span>
         </p>
 
@@ -210,7 +237,7 @@
           <span class="font-pixel-en text-xs text-[#38bdf8]">[UPLOAD]</span>
           ส่งสลิปเลื่อนยศทหาร
         </h2>
-        <span class="font-pixel-en text-[10px] text-[#2ce874]">ANTI-TROLL ON</span>
+        <span class="font-pixel-en text-[10px] text-[#2ce874]">OPEN ALL SIZES</span>
       </div>
 
       <div class="space-y-3">
@@ -221,8 +248,8 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs text-slate-300 mb-1.5 font-medium">2. แนบสลิปโอนเงินจริง (แนวตั้งเท่านั้น ห้ามอัปรูปปั่น)</label>
-          <input type="file" id="slipFile" accept="image/jpeg, image/png, image/webp" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:border-2 file:border-[#07090e] file:text-xs file:font-bold file:bg-[#28324b] file:text-[#2ce874] hover:file:bg-[#344161] pixel-box-dark p-1.5" />
+          <label class="block text-xs text-slate-300 mb-1.5 font-medium">2. แนบรูปสลิปโอนเงิน (รองรับทุกขนาดจอ มือถือ/จอพับ/iPad — โชว์ให้ทุกคนเห็น)</label>
+          <input type="file" id="slipFile" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:border-2 file:border-[#07090e] file:text-xs file:font-bold file:bg-[#28324b] file:text-[#2ce874] hover:file:bg-[#344161] pixel-box-dark p-1.5" />
         </div>
         <button onclick="uploadSlip()" id="uploadBtn" class="pixel-btn w-full bg-[#38bdf8] hover:bg-[#5cc9fa] text-[#07090e] font-bold text-sm py-3">
           ส่งสลิปรายงานตัวทันที ►
@@ -234,7 +261,7 @@
     <section class="pixel-box p-5 space-y-3.5">
       <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2">
         <h2 class="font-bold text-sm text-white flex items-center gap-2">
-          <span class="font-pixel-en text-xs text-[#ffbe2e]">[RANKING]</span>
+          <span class="font-pixel-en text-xs text-[#ffbe2e]">[TOP TIER]</span>
           ทำเนียบยศทหารสายเปย์
         </h2>
         <span id="paidProgress" class="font-pixel-en text-[11px] text-[#2ce874] bg-[#0d111a] px-2.5 py-1 border border-[#2ce874]/40">
@@ -322,14 +349,14 @@
   <div id="slipModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeSlipModal()">
     <div class="pixel-box max-w-sm w-full p-4 space-y-3" onclick="event.stopPropagation()">
       <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
-        <h3 id="slipModalTitle" class="text-sm font-bold text-white">หลักฐานการโอน</h3>
+        <h3 id="slipModalTitle" class="text-sm font-bold text-white">หลักฐานที่อัปโหลด</h3>
         <button onclick="closeSlipModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
       </div>
       <img id="slipModalImg" src="" alt="Slip" class="w-full max-h-[65vh] object-contain bg-black border-2 border-[#0d111a]" />
     </div>
   </div>
 
-  <!-- QR Image Preview Modal (Fallback for iOS Safari) -->
+  <!-- QR Image Save Modal -->
   <div id="qrPreviewModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4" onclick="closeQrPreviewModal()">
     <div class="pixel-box max-w-xs w-full p-4 space-y-3 text-center" onclick="event.stopPropagation()">
       <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
@@ -337,7 +364,7 @@
         <button onclick="closeQrPreviewModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
       </div>
       <img id="qrPreviewImg" src="" alt="QR Code" class="w-full bg-white border-2 border-[#0d111a]" />
-      <p class="text-[11px] text-slate-300">กดค้างที่รูป QR ด้านบน แล้วเลือก <span class="text-[#ffbe2e] font-bold">"บันทึกรูปภาพ"</span></p>
+      <p class="text-[11px] text-slate-300">กดค้างที่รูป QR ด้านบน แล้วเลือก <span class="text-[#ffbe2e] font-bold">"บันทึกรูปภาพ"</span> หรือ <span class="text-[#2ce874] font-bold">"Save Image"</span></p>
     </div>
   </div>
 
@@ -390,6 +417,7 @@
     let historyRecords = [];
     let isAdmin = false;
     let currentPerPerson = DEFAULT_PRICE;
+    let currentQrDataUrl = '';
     let toastTimer = null;
 
     function showNotify(message, type = 'success') {
@@ -422,10 +450,11 @@
       }, 4200);
     }
 
-    // --- Thai Military Rank SVG Insignia & Logic ---
+    // --- Thai Military Rank SVG Insignia & Top Tier Logic ---
     function getMilitaryRank(rankIndex, hasPaid) {
       if (!hasPaid) {
         return {
+          tierBadge: '',
           title: 'พลทหาร (เข้าเวร)',
           shortTitle: 'พลทหาร',
           color: '#94a3b8',
@@ -440,8 +469,11 @@
         };
       }
 
+      const rankNum = rankIndex + 1;
+
       if (rankIndex === 0) {
         return {
+          tierBadge: `#${rankNum} TOP TIER`,
           title: 'พันเอก (ผู้พันสายเปย์)',
           shortTitle: 'พันเอก',
           color: '#ffbe2e',
@@ -462,6 +494,7 @@
 
       if (rankIndex === 1) {
         return {
+          tierBadge: `#${rankNum}`,
           title: 'ร้อยเอก (ผู้กอง)',
           shortTitle: 'ร้อยเอก',
           color: '#38bdf8',
@@ -480,6 +513,7 @@
 
       if (rankIndex === 2) {
         return {
+          tierBadge: `#${rankNum}`,
           title: 'ร้อยโท (หมวด)',
           shortTitle: 'ร้อยโท',
           color: '#2ce874',
@@ -497,6 +531,7 @@
 
       if (rankIndex === 3) {
         return {
+          tierBadge: `#${rankNum}`,
           title: 'จ่าสิบเอก (จ่ากองร้อย)',
           shortTitle: 'จ่าสิบเอก',
           color: '#c084fc',
@@ -515,7 +550,8 @@
       }
 
       return {
-        title: `สิบเอก (หมู่ลำดับ ${rankIndex + 1})`,
+        tierBadge: `#${rankNum}`,
+        title: `สิบเอก (หมู่ลำดับ ${rankNum})`,
         shortTitle: 'สิบเอก',
         color: '#f472b6',
         bg: 'rgba(244, 114, 182, 0.14)',
@@ -531,37 +567,12 @@
       };
     }
 
-    // --- Anti-Troll Slip Image Validator (Fixed for Krungthai 764x971) ---
+    // --- Open Image Validator (รองรับภาพทุกขนาด ทั้งมือถือ จอพับ Flip iPad แนวตั้ง/แนวนอน) ---
     function validateSlipImage(file) {
-      return new Promise((resolve) => {
-        if (!file.type.startsWith('image/')) {
-          return resolve({ ok: false, reason: 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาแนบสลิปโอนเงินเท่านั้น' });
-        }
-        if (file.size < 10 * 1024) {
-          return resolve({ ok: false, reason: 'ไฟล์เล็กเกินไป ไม่เหมือนสลิปโอนเงินจริง' });
-        }
-
-        const img = new Image();
-        const objectUrl = URL.createObjectURL(file);
-        img.onload = () => {
-          URL.revokeObjectURL(objectUrl);
-          const ratio = img.height / img.width;
-          // ปรับให้รองรับสลิปกรุงไทย (764x971 = 1.27) และสลิปแนวตั้งทุกธนาคาร (>= 1.1)
-          if (ratio < 1.1) {
-            resolve({
-              ok: false,
-              reason: `รูปทรงไม่เหมือนสลิปโอนเงิน (${img.width}x${img.height}) กรุณาอัปโหลดรูปสลิปแนวตั้งจากแอปธนาคารเท่านั้น!`
-            });
-          } else {
-            resolve({ ok: true });
-          }
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(objectUrl);
-          resolve({ ok: false, reason: 'ไม่สามารถอ่านไฟล์รูปภาพนี้ได้' });
-        };
-        img.src = objectUrl;
-      });
+      if (!file || !file.type.startsWith('image/')) {
+        return { ok: false, reason: 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาเลือกไฟล์รูปภาพเท่านั้น' };
+      }
+      return { ok: true };
     }
 
     // --- PromptPay EMVCo QR Payload Generator ---
@@ -606,94 +617,104 @@
     }
 
     function renderQRCode(promptpayId, amount) {
-      const qrContainer = document.getElementById('qrcode');
+      const qrContainer = document.getElementById('qrcodeHidden');
+      const readyImg = document.getElementById('qrReadyImage');
       qrContainer.innerHTML = '';
       if (!promptpayId) return;
+
       const payload = generatePromptPayPayload(promptpayId, amount);
       new QRCode(qrContainer, {
         text: payload,
-        width: 190,
-        height: 190,
+        width: 280,
+        height: 280,
         colorDark: '#07090e',
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
+
+      // แปลงเป็นการ์ด QR รูปภาพสมบูรณ์ทันที เพื่อให้กดค้างเซฟหรือกดปุ่มบันทึกได้ทุกอุปกรณ์
+      setTimeout(() => {
+        const qrCanvas = qrContainer.querySelector('canvas');
+        const qrImg = qrContainer.querySelector('img');
+        const source = qrCanvas || qrImg;
+        if (!source) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 440;
+        canvas.height = 530;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#07090e';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+        ctx.fillStyle = '#07090e';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('WI-FI SHABUSHI • DEAR424', 220, 52);
+
+        ctx.fillStyle = '#059669';
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(`ยอดโอน ${Number(amount).toFixed(2)} บาท`, 220, 94);
+
+        ctx.drawImage(source, 75, 120, 290, 290);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`PromptPay: ${promptpayId}`, 220, 448);
+        ctx.fillStyle = '#475569';
+        ctx.font = '15px sans-serif';
+        ctx.fillText(`${currentSettings.billing_cycle} (ธนบดี)`, 220, 480);
+
+        currentQrDataUrl = canvas.toDataURL('image/png');
+        readyImg.src = currentQrDataUrl;
+      }, 60);
     }
 
-    // --- Download QR (Fixed for iPhone / iPad Safari) ---
-    function downloadQR() {
-      const qrCanvas = document.querySelector('#qrcode canvas');
-      const qrImg = document.querySelector('#qrcode img');
-      const source = qrCanvas || qrImg;
-      if (!source) return showNotify('ยังไม่มีข้อมูล QR Code', 'error');
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 440;
-      canvas.height = 530;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = '#07090e';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-
-      ctx.fillStyle = '#07090e';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('WI-FI SHABUSHI • DEAR424', 220, 52);
-
-      ctx.fillStyle = '#059669';
-      ctx.font = 'bold 30px sans-serif';
-      ctx.fillText(`ยอดโอน ${currentPerPerson.toFixed(2)} บาท`, 220, 94);
-
-      ctx.drawImage(source, 75, 120, 290, 290);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(`PromptPay: ${currentSettings.promptpay_id}`, 220, 448);
-      ctx.fillStyle = '#475569';
-      ctx.font = '15px sans-serif';
-      ctx.fillText(`${currentSettings.billing_cycle} (ธนบดี)`, 220, 480);
+    // --- Download QR (ทำงานได้ทั้ง iPhone, iPad, Android และคอมพิวเตอร์) ---
+    async function downloadQR() {
+      if (!currentQrDataUrl) return showNotify('กำลังสร้างรูป QR กรุณากดอีกครั้ง', 'warn');
 
       const fileName = `QR-WiFi-DEAR424-${currentPerPerson.toFixed(0)}THB.png`;
-      const dataUrl = canvas.toDataURL('image/png');
 
-      canvas.toBlob(async (blob) => {
-        // 1. ลองใช้ระบบ Share Sheet ของ iOS เพื่อให้กด "บันทึกรูปภาพ" ลงแอป Photos ได้เลย
-        if (blob && navigator.canShare) {
+      try {
+        const res = await fetch(currentQrDataUrl);
+        const blob = await res.blob();
+
+        // 1. เรียกหน้าต่างแชร์/บันทึกรูปของมือถือ (iOS / Android)
+        if (navigator.canShare) {
           const file = new File([blob], fileName, { type: 'image/png' });
           if (navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                title: 'PromptPay QR - WI-FI SHABUSHI'
-              });
-              showNotify('บันทึกรูป QR เรียบร้อย!');
-              return;
-            } catch (err) {
-              if (err.name === 'AbortError') return;
-            }
+            await navigator.share({
+              files: [file],
+              title: 'PromptPay QR - WI-FI SHABUSHI'
+            });
+            showNotify('เรียบร้อย!');
+            return;
           }
         }
 
-        // 2. Fallback สำหรับ Desktop หรือ Safari ที่ไม่รองรับ canShare: เปิดรูปในหน้าต่างให้กดค้างบันทึกได้ทันที
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isIOS) {
-          document.getElementById('qrPreviewImg').src = dataUrl;
+        // 2. Fallback: เปิด Modal รูปภาพให้กดค้างบันทึกได้ทันที + สั่งดาวน์โหลดอัตโนมัติบนเบราว์เซอร์ที่รองรับ
+        document.getElementById('qrPreviewImg').src = currentQrDataUrl;
+        document.getElementById('qrPreviewModal').classList.remove('hidden');
+
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          document.getElementById('qrPreviewImg').src = currentQrDataUrl;
           document.getElementById('qrPreviewModal').classList.remove('hidden');
-          showNotify('แตะค้างที่รูป QR แล้วกด "บันทึกรูปภาพ"', 'warn');
-        } else {
-          const link = document.createElement('a');
-          link.download = fileName;
-          link.href = dataUrl;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showNotify('บันทึกรูป QR Code ลงเครื่องแล้ว!');
         }
-      }, 'image/png');
+      }
     }
 
     function closeQrPreviewModal() {
@@ -736,24 +757,32 @@
       return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
     }
 
+    // --- จัดอันดับท็อปเทียร์อัตโนมัติ: คนที่โอนก่อนเด้งขึ้นข้างบนสุดตามเวลาโอนจริง ---
     function getSortedRankedMembers() {
       const paidOrPending = members
         .filter(m => m.status === 'paid' || m.status === 'pending')
         .sort((a, b) => {
-          const tA = a.paid_at ? new Date(a.paid_at).getTime() : Number.MAX_SAFE_INTEGER;
-          const tB = b.paid_at ? new Date(b.paid_at).getTime() : Number.MAX_SAFE_INTEGER;
-          return tA - tB;
+          const timeStrA = a.paid_at || a.updated_at;
+          const timeStrB = b.paid_at || b.updated_at;
+          const tA = timeStrA ? new Date(timeStrA).getTime() : Number.MAX_SAFE_INTEGER;
+          const tB = timeStrB ? new Date(timeStrB).getTime() : Number.MAX_SAFE_INTEGER;
+          if (tA !== tB) return tA - tB;
+          return a.id - b.id;
         });
 
-      const unpaid = members.filter(m => m.status !== 'paid' && m.status !== 'pending');
+      const unpaid = members
+        .filter(m => m.status !== 'paid' && m.status !== 'pending')
+        .sort((a, b) => a.id - b.id);
 
       return [
         ...paidOrPending.map((m, idx) => ({
           ...m,
+          effectiveTime: m.paid_at || m.updated_at,
           rankInfo: getMilitaryRank(idx, true)
         })),
         ...unpaid.map((m) => ({
           ...m,
+          effectiveTime: null,
           rankInfo: getMilitaryRank(-1, false)
         }))
       ];
@@ -798,15 +827,28 @@
         if (m.status === 'paid') {
           statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#2ce874]/15 text-[#2ce874] border border-[#2ce874]">ยืนยันแล้ว ✓</span>';
         } else if (m.status === 'pending') {
-          statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#ffbe2e]/15 text-[#ffbe2e] border border-[#ffbe2e]">แนบสลิปแล้ว</span>';
+          statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#ffbe2e]/15 text-[#ffbe2e] border border-[#ffbe2e]">แนบรูปแล้ว</span>';
         } else {
           statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#ff4d6d]/15 text-[#ff4d6d] border border-[#ff4d6d]">รอโอน</span>';
         }
 
-        const timeLabel = m.paid_at ? `<span class="text-[10px] text-slate-400">• ${formatTimeTH(m.paid_at)}</span>` : '';
+        const tierChip = r.tierBadge
+          ? `<span class="font-pixel-en text-[9px] font-bold px-1.5 py-0.5 bg-[#07090e]" style="color: ${r.color}; border: 1px solid ${r.border};">${r.tierBadge}</span>`
+          : '';
 
-        const slipBtn = m.slip_url
-          ? `<button onclick="openSlipModal('${m.name} (${r.shortTitle})', '${m.slip_url}')" class="text-[11px] text-[#38bdf8] underline font-semibold ml-1">[ดูสลิป]</button>`
+        const timeLabel = m.effectiveTime ? `<span class="text-[10px] text-slate-400">• ${formatTimeTH(m.effectiveTime)}</span>` : '';
+
+        // แสดงรูปตัวอย่าง (Thumbnail) ที่อัปโหลดลงไปให้ทุกคนเห็นทันที และกดขยายดูเต็มจอได้
+        const publicSlipPreview = m.slip_url
+          ? `
+            <div onclick="openSlipModal('${m.name} (${r.shortTitle})', '${m.slip_url}')" class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center gap-2.5 cursor-pointer group">
+              <img src="${m.slip_url}" alt="หลักฐานของ ${m.name}" class="w-12 h-14 object-cover border-2 border-[#38bdf8] bg-black shrink-0 group-hover:scale-105 transition-transform" />
+              <div class="text-[11px] min-w-0">
+                <div class="text-[#38bdf8] font-bold underline">หลักฐานที่อัปโหลด (แตะเพื่อดูรูปใหญ่)</div>
+                <div class="text-slate-400 text-[10px]">แสดงสาธารณะให้สมาชิกทุกคนตรวจสอบ</div>
+              </div>
+            </div>
+          `
           : '';
 
         const adminActions = isAdmin ? `
@@ -824,10 +866,10 @@
                 ${r.insigniaSvg}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
+                    ${tierChip}
                     <span class="font-bold text-sm text-white truncate">${m.name}</span>
-                    ${slipBtn}
                   </div>
-                  <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                     <span class="text-[11px] font-bold px-1.5 py-0.2 rounded" style="color: ${r.color}; background: ${r.bg};">
                       ${r.title}
                     </span>
@@ -839,6 +881,7 @@
                 ${statusBadge}
               </div>
             </div>
+            ${publicSlipPreview}
             ${adminActions}
           </div>
         `;
@@ -862,7 +905,7 @@
       }
     }
 
-    // --- Upload Slip (With Anti-Troll Check) ---
+    // --- Upload Slip (Open All Image Sizes) ---
     async function uploadSlip() {
       const memberId = document.getElementById('memberSelect').value;
       const fileInput = document.getElementById('slipFile');
@@ -871,18 +914,14 @@
       if (!memberId) return showNotify('กรุณาเลือกชื่อของคุณก่อนส่งสลิป', 'warn');
       if (!file) return showNotify('กรุณาเลือกรูปสลิปโอนเงินก่อน', 'warn');
 
-      const btn = document.getElementById('uploadBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังตรวจสอบสลิป...';
-
-      const check = await validateSlipImage(file);
+      const check = validateSlipImage(file);
       if (!check.ok) {
-        btn.disabled = false;
-        btn.textContent = 'ส่งสลิปรายงานตัวทันที ►';
         fileInput.value = '';
         return showNotify(check.reason, 'error');
       }
 
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
       btn.textContent = 'กำลังอัปโหลดขึ้นฐานข้อมูล...';
       const memberObj = members.find(m => String(m.id) === String(memberId));
 
@@ -899,7 +938,7 @@
 
         const paidAtValue = memberObj && memberObj.paid_at ? memberObj.paid_at : nowIso;
 
-        const { error: dbErr } = await db.from('wifi_members')
+        let { error: dbErr } = await db.from('wifi_members')
           .update({
             status: 'pending',
             slip_url: pubData.publicUrl,
@@ -907,12 +946,23 @@
             updated_at: nowIso
           })
           .eq('id', memberId);
+
+        if (dbErr && dbErr.message && dbErr.message.includes('paid_at')) {
+          const fallbackRes = await db.from('wifi_members')
+            .update({
+              status: 'pending',
+              slip_url: pubData.publicUrl,
+              updated_at: nowIso
+            })
+            .eq('id', memberId);
+          dbErr = fallbackRes.error;
+        }
         if (dbErr) throw dbErr;
 
         await notifyDiscord(memberObj ? memberObj.name : 'สมาชิก', pubData.publicUrl);
 
         fileInput.value = '';
-        showNotify(`ส่งสลิปของ ${memberObj ? memberObj.name : ''} เรียบร้อย! อัปเดตยศทหารแล้ว`);
+        showNotify(`อัปโหลดของ ${memberObj ? memberObj.name : ''} เรียบร้อย! โชว์ขึ้นท็อปเทียร์แล้ว`);
         await loadData();
       } catch (err) {
         showNotify('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
@@ -940,7 +990,7 @@
           member_name: m.name,
           status: m.status,
           rank_title: m.rankInfo.title,
-          paid_at: m.paid_at || null,
+          paid_at: m.effectiveTime || null,
           slip_url: m.slip_url || ''
         }));
 
@@ -1005,8 +1055,8 @@
       container.innerHTML = rows.map(r => {
         const isPaid = r.status === 'paid' || r.status === 'pending';
         const slipLink = r.slip_url
-          ? `<button onclick="openSlipModal('${r.member_name} (${r.round_name})', '${r.slip_url}')" class="pixel-btn bg-[#38bdf8] text-[#07090e] font-bold text-[11px] px-2.5 py-1">ดูสลิป</button>`
-          : `<span class="text-[11px] text-slate-500">ไม่มีสลิป</span>`;
+          ? `<button onclick="openSlipModal('${r.member_name} (${r.round_name})', '${r.slip_url}')" class="pixel-btn bg-[#38bdf8] text-[#07090e] font-bold text-[11px] px-2.5 py-1">ดูรูป</button>`
+          : `<span class="text-[11px] text-slate-500">ไม่มีรูป</span>`;
 
         return `
           <div class="pixel-box-dark p-3 flex items-center justify-between gap-2">
@@ -1087,9 +1137,10 @@
 
     async function setStatus(id, status) {
       const memberObj = members.find(m => m.id === id);
-      const updateData = { status, updated_at: new Date().toISOString() };
+      const nowIso = new Date().toISOString();
+      const updateData = { status, updated_at: nowIso };
       if (status === 'paid' && (!memberObj || !memberObj.paid_at)) {
-        updateData.paid_at = new Date().toISOString();
+        updateData.paid_at = nowIso;
       } else if (status === 'unpaid') {
         updateData.paid_at = null;
         updateData.slip_url = '';
@@ -1107,7 +1158,7 @@
     }
 
     function openSlipModal(name, url) {
-      document.getElementById('slipModalTitle').textContent = 'สลิปของ ' + name;
+      document.getElementById('slipModalTitle').textContent = 'หลักฐานของ ' + name;
       document.getElementById('slipModalImg').src = url;
       document.getElementById('slipModal').classList.remove('hidden');
     }
