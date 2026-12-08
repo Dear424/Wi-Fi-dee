@@ -100,7 +100,6 @@ textarea{font:inherit;color:inherit;background:#0d111a;border:2px solid var(--li
   <input id="eCycle" placeholder="ชื่อรอบบิล">
   <input id="ePrice" type="number" placeholder="ยอดต่อคน">
   <input id="ePp" inputmode="numeric" placeholder="เบอร์พร้อมเพย์">
-  <input id="ePin" type="password" placeholder="PIN ใหม่ (เว้นว่าง = ใช้เดิม)">
   <button class="main" id="saveBtn">บันทึกการตั้งค่า</button>
   <div class="row"><input id="newName" class="grow" placeholder="ชื่อสมาชิกใหม่"><button id="addBtn">เพิ่ม</button></div>
   <button id="testBtn">ทดลองเอฟเฟกต์ได้ยศ (ไม่บันทึก)</button>
@@ -115,6 +114,7 @@ textarea{font:inherit;color:inherit;background:#0d111a;border:2px solid var(--li
 <dialog id="slipDlg"><form method="dialog" class="stack"><img id="bigSlip" alt="สลิป"><button>ปิด</button></form></dialog>
 <dialog id="histDlg"><form method="dialog" class="stack"><select id="round" aria-label="รอบบิล"></select><ul id="hist"></ul><button>ปิด</button></form></dialog>
 <dialog id="win"><form method="dialog" class="stack" style="text-align:center"><h2>ยินดีด้วย!</h2><b id="winName"></b><div>คุณได้ยศ</div><div class="big" id="winRank"></div><button class="main">รับยศ</button></form></dialog>
+<dialog id="login"><div class="stack"><h2>แอดมิน</h2><input id="email" type="email" autocomplete="username" placeholder="อีเมล"><input id="pass" type="password" autocomplete="current-password" placeholder="รหัสผ่าน"><div class="danger" id="loginMsg"></div><button class="main" id="loginBtn">เข้าสู่ระบบ</button><form method="dialog" class="stack"><button>ยกเลิก</button></form></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -288,22 +288,28 @@ $('noticeBtn').onclick = () => navigator.clipboard.writeText(
   `📢 ค่า Wi-Fi ${cfg.billing_cycle} คนละ ${Number(cfg.total_amount).toFixed(2)} บาท\nโอนก่อนได้ยศสูง ส่งสลิปที่ ${location.href}`
 ).then(() => toast('คัดลอกข้อความแล้ว'));
 
-$('adminBtn').onclick = () => {
-  if (isAdmin) isAdmin = false;
-  else {
-    const pin = prompt('ใส่ PIN แอดมิน');
-    if (pin === null) return;
-    if (pin !== String(cfg.admin_pin)) return toast('PIN ไม่ถูกต้อง');
-    isAdmin = true;
-    $('eNews').value = cfg.announcement || ''; $('eCycle').value = cfg.billing_cycle; $('ePrice').value = cfg.total_amount; $('ePp').value = cfg.promptpay_id;
-  }
+async function setAdmin() {
+  isAdmin = (await db.rpc('is_admin')).data === true;
+  if (isAdmin) { $('eNews').value = cfg.announcement || ''; $('eCycle').value = cfg.billing_cycle; $('ePrice').value = cfg.total_amount; $('ePp').value = cfg.promptpay_id; }
   render();
+}
+$('adminBtn').onclick = async () => {
+  if (!isAdmin) { $('loginMsg').textContent = ''; return $('login').showModal(); }
+  await db.auth.signOut(); isAdmin = false; render();
+};
+$('loginBtn').onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  if (error) return $('loginMsg').textContent = 'เข้าสู่ระบบไม่สำเร็จ: ' + error.message;
+  $('pass').value = '';
+  await setAdmin();
+  if (isAdmin) return $('login').close();
+  await db.auth.signOut();
+  $('loginMsg').textContent = 'บัญชีนี้ไม่มีสิทธิ์แอดมิน';
 };
 
 $('saveBtn').onclick = e => {
   const next = { billing_cycle: $('eCycle').value.trim(), total_amount: Number($('ePrice').value), promptpay_id: $('ePp').value.trim() };
   if (!next.billing_cycle || !(next.total_amount > 0) || !next.promptpay_id) return toast('กรอกรอบบิล ยอด และพร้อมเพย์ให้ครบ');
-  if ($('ePin').value) next.admin_pin = $('ePin').value;
   run(e.target, async () => check(await db.from('wifi_settings').update(next).eq('id', 1)), 'บันทึกแล้ว');
 };
 
@@ -338,7 +344,7 @@ $('historyBtn').onclick = async () => {
   } catch (e) { toast('โหลดประวัติไม่สำเร็จ: ' + e.message); }
 };
 
-load();
+load().then(setAdmin);
 </script>
 </body>
 </html>
