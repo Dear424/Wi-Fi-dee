@@ -1,1152 +1,344 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WI-FI SHABUSHI // DEAR424</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-main: #10141f;
-      --panel-bg: #192030;
-      --panel-dark: #0d111a;
-      --border-light: #3b486b;
-      --accent-green: #2ce874;
-      --accent-amber: #ffbe2e;
-      --accent-cyan: #38bdf8;
-      --accent-red: #ff4d6d;
-    }
-
-    body {
-      font-family: 'IBM Plex Sans Thai', sans-serif;
-      background-color: var(--bg-main);
-      background-image:
-        linear-gradient(rgba(44, 232, 116, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(44, 232, 116, 0.04) 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: #f1f5f9;
-    }
-
-    .font-pixel-en {
-      font-family: 'Silkscreen', 'Press Start 2P', monospace;
-    }
-
-    .pixel-box {
-      background-color: var(--panel-bg);
-      border: 3px solid #07090e;
-      box-shadow:
-        inset 3px 3px 0px rgba(255, 255, 255, 0.08),
-        inset -3px -3px 0px rgba(0, 0, 0, 0.45),
-        5px 5px 0px #06080d;
-    }
-
-    .pixel-box-dark {
-      background-color: var(--panel-dark);
-      border: 2px solid #2a344d;
-      box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.6);
-    }
-
-    .pixel-btn {
-      border: 3px solid #07090e;
-      box-shadow:
-        inset 2px 2px 0px rgba(255, 255, 255, 0.25),
-        inset -2px -2px 0px rgba(0, 0, 0, 0.35),
-        3px 3px 0px #06080d;
-      transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
-    }
-
-    .pixel-btn:active {
-      transform: translate(3px, 3px);
-      box-shadow:
-        inset 2px 2px 0px rgba(0, 0, 0, 0.35),
-        0px 0px 0px #06080d;
-    }
-
-    /* ครอปเฉพาะตัวแมวดำตัวที่ 2 (ตัวใส่ป้ายชื่อ) ให้พอดีกรอบ */
-    .cat-crop-frame {
-      width: 100%;
-      height: 165px;
-      overflow: hidden;
-      position: relative;
-      background-color: #f4f1ea;
-      border: 2px solid #07090e;
-    }
-
-    .cat-crop-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 37% 50%;
-      transform: scale(2.1);
-      transform-origin: 37% 50%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-    .blink { animation: blinkCursor 1s infinite; }
-
-    @keyframes toastPop {
-      from { transform: translate(-50%, -120%); opacity: 0; }
-      to { transform: translate(-50%, 0); opacity: 1; }
-    }
-    .toast-show { animation: toastPop 0.2s steps(4) forwards; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WI-FI SHABUSHI</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#10141f;--card:#192030;--ink:#f1f5f9;--mute:#9aa8c0;--line:#3b486b;--olive:#2ce874;--on:#07090e;--gold:#ffbe2e;--red:#ff4d6d;--cyan:#38bdf8;--edge:#05070b}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg) linear-gradient(#2ce8740b 2px,transparent 2px) 0 0/24px 24px;background-image:linear-gradient(#2ce8740b 2px,transparent 2px),linear-gradient(90deg,#2ce8740b 2px,transparent 2px);color:var(--ink);font:15px/1.6 'IBM Plex Sans Thai',sans-serif}
+main{max-width:440px;margin:auto;padding:16px;display:grid;gap:20px}
+h1,h2,.big,.rank{font-family:Silkscreen,'IBM Plex Sans Thai',monospace}
+h1{font-size:19px;color:var(--olive);text-shadow:3px 3px 0 var(--edge)}h2{font-size:16px;color:var(--cyan)}
+header,.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:13px}
+section,dialog{background:var(--card);color:var(--ink);border:3px solid var(--edge);padding:16px;box-shadow:inset 3px 3px #ffffff14,inset -3px -3px #0007,6px 6px var(--edge)}
+section,.stack{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+[hidden]{display:none!important}
+.avatar{width:56px;height:56px;object-fit:cover;object-position:37% 50%;image-rendering:pixelated;border:3px solid var(--olive);box-shadow:4px 4px var(--edge)}
+.big{font-size:clamp(26px,9vw,40px);line-height:1.2;text-align:center;color:var(--olive);text-shadow:4px 4px var(--edge)}
+#qr{height:auto;width:min(100%,300px);margin:auto;display:block;border:4px solid var(--gold);box-shadow:5px 5px var(--edge);image-rendering:pixelated}
+button,input,select{font:inherit;color:inherit;border:3px solid var(--edge);border-radius:0;padding:8px 12px;background:#28324b;max-width:100%}
+input,select{background:#0d111a;border:2px solid var(--line)}
+button{cursor:pointer;font-weight:600;box-shadow:inset 2px 2px #fff4,inset -2px -2px #0006,4px 4px var(--edge)}
+button:active{transform:translate(4px,4px);box-shadow:inset 2px 2px #0006}
+button:disabled{opacity:.5}
+.main{background:var(--olive);color:var(--on)}
+.danger{color:var(--red)}
+:focus-visible{outline:3px solid var(--gold)}
+ul{padding:0;display:grid;gap:10px}
+li{list-style:none;background:#0d111a;border:2px solid var(--line);border-left:6px solid var(--line);padding:10px}
+li.row{display:flex}
+#list li:has(.rank.top){border-color:var(--gold)}
+.rank{color:var(--gold);font-size:13px}
+.thumb{width:44px;height:54px;object-fit:cover;padding:0;border:2px solid var(--cyan);cursor:pointer}
+dialog{width:min(92vw,420px);max-height:85vh;margin:auto}
+dialog::backdrop{background:#000c}
+#bigSlip{width:100%}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:400px;margin:auto;background:var(--card);border:3px solid var(--olive);box-shadow:5px 5px var(--edge);padding:10px 14px;z-index:9}
+#chips{display:flex;flex-wrap:wrap;gap:10px}
+#chips button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold)}
+.pick{display:block;text-align:center;padding:14px;border:3px dashed var(--cyan);cursor:pointer}
+#peek{width:100%;max-height:50vh;object-fit:contain}
+textarea{font:inherit;color:inherit;background:#0d111a;border:2px solid var(--line);padding:8px}
+#podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;text-align:center;overflow-wrap:anywhere}
+#podium svg{width:56px;height:64px;animation:bob 1s steps(2) infinite}
+#podium b{display:block}
+.step{border:3px solid var(--edge);background:var(--line);font:700 22px Silkscreen,monospace}
+.p1 .step{height:80px;background:var(--gold);color:var(--edge);animation:glow 1.2s steps(3) infinite}
+.p2 .step{height:56px}.p3 .step{height:40px}
+.px{position:fixed;width:9px;height:9px;pointer-events:none;z-index:20}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes glow{50%{box-shadow:0 0 20px var(--gold)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#win[open]{border-color:var(--gold);animation:slam .45s steps(5)}
+#chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#chips button{padding:6px 2px;font-size:12px;overflow-wrap:anywhere}
+#list li:has(.rank.top){background:linear-gradient(110deg,#0d111a 35%,#ffbe2e55 50%,#0d111a 65%) 0 0/250% 100%;animation:shine 2s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes slam{from{scale:2.2;opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
-<body class="min-h-screen pb-16">
+<body>
+<main>
+<header>
+  <div class="grow"><h1>WI-FI SHABUSHI</h1><div class="mute" id="cycle">กำลังโหลด…</div></div>
+  <button id="historyBtn">ประวัติ</button>
+</header>
+<section id="newsBox" hidden><h2>📢 ประกาศ</h2><div id="news" style="white-space:pre-wrap;overflow-wrap:anywhere"></div></section>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] px-4 py-3 pixel-box text-xs font-semibold flex items-center gap-2.5">
-    <span id="toastIcon" class="font-pixel-en text-sm">[!]</span>
-    <span id="toastMsg" class="flex-1"></span>
-  </div>
+<section>
+  <div class="big">THANABODEE</div>
+  <img id="qr" alt="QR พร้อมเพย์">
+  <div class="mute" style="text-align:center">พร้อมเพย์ <span id="pp"></span> (ธนบดี) · แตะค้างที่ QR เพื่อบันทึก</div>
+  <button id="copyBtn">คัดลอกเบอร์พร้อมเพย์</button>
+</section>
 
-  <!-- Top HUD Bar -->
-  <header class="sticky top-0 z-30 bg-[#0d111a]/95 border-b-4 border-[#06080d] px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 bg-[#2ce874] text-[#07090e] border-2 border-[#07090e] shadow-[3px_3px_0px_#000] flex items-center justify-center font-pixel-en font-bold text-xs shrink-0">
-          424
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-pixel-en font-bold text-xs sm:text-sm text-white tracking-tight">WI-FI SHABUSHI</h1>
-            <span class="font-pixel-en text-[9px] px-1.5 py-0.5 bg-[#2ce874]/15 text-[#2ce874] border border-[#2ce874]">
-              DEAR424
-            </span>
-          </div>
-          <p id="headerCycle" class="text-[11px] text-slate-300 mt-0.5 truncate max-w-[170px] sm:max-w-[230px]">กำลังโหลดรอบบิล...</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openHistoryModal()" class="pixel-btn text-[11px] font-bold px-2.5 py-2 bg-[#1e293b] hover:bg-[#334155] text-[#38bdf8]">
-          ประวัติ
-        </button>
-        <button onclick="toggleAdminModal()" id="adminBtn" class="pixel-btn font-pixel-en text-[11px] px-2.5 py-2 bg-[#28324b] hover:bg-[#344161] text-amber-300">
-          ADMIN
-        </button>
-      </div>
+<section>
+  <h2>ส่งสลิป</h2>
+  <div class="mute">แตะเลือกชื่อของคุณ</div><input type="hidden" id="who"><div id="chips"></div>
+  <label class="pick">เลือกรูปสลิป<input type="file" id="file" accept="image/*" hidden></label><img id="peek" alt="ตัวอย่างสลิปที่เลือก" hidden>
+  <div class="mute">สมาชิกทุกคนจะเห็นรูปสลิปนี้</div>
+  <button class="main" id="sendBtn">ส่งสลิป</button>
+</section>
+
+<section>
+  <div class="row"><h2 class="grow">ทำเนียบยศ</h2><span id="progress" class="mute"></span></div>
+  <div class="mute">ยิ่งโอนไว ยศยิ่งสูง</div>
+  <div id="podium"></div><div class="mute">แต้มสะสมจากรอบที่ปิดแล้ว: จอมพล 8 แต้ม ลดหลั่นลงทีละ 1 ถึงสิบเอก 1 แต้ม ยังไม่โอนเป็นพลทหาร</div><ul id="list"></ul>
+</section>
+
+<section id="admin" hidden>
+  <h2>แอดมิน</h2>
+  <textarea id="eNews" rows="3" placeholder="ข้อความประกาศ"></textarea><button id="newsBtn">บันทึกประกาศ</button>
+  <input id="eCycle" placeholder="ชื่อรอบบิล">
+  <input id="ePrice" type="number" placeholder="ยอดต่อคน">
+  <input id="ePp" inputmode="numeric" placeholder="เบอร์พร้อมเพย์">
+  <input id="ePin" type="password" placeholder="PIN ใหม่ (เว้นว่าง = ใช้เดิม)">
+  <button class="main" id="saveBtn">บันทึกการตั้งค่า</button>
+  <div class="row"><input id="newName" class="grow" placeholder="ชื่อสมาชิกใหม่"><button id="addBtn">เพิ่ม</button></div>
+  <button id="testBtn">ทดลองเอฟเฟกต์ได้ยศ (ไม่บันทึก)</button>
+  <button id="noticeBtn">คัดลอกข้อความทวงค่าเน็ต</button>
+  <button class="danger" id="closeBtn">ปิดรอบนี้และเริ่มรอบใหม่</button>
+</section>
+
+<button id="adminBtn">เข้าโหมดแอดมิน</button>
+<div class="mute" style="text-align:center">พัฒนาโดย ธนบดี ไวยวรณ์ (DEAR424)</div>
+</main>
+
+<dialog id="slipDlg"><form method="dialog" class="stack"><img id="bigSlip" alt="สลิป"><button>ปิด</button></form></dialog>
+<dialog id="histDlg"><form method="dialog" class="stack"><select id="round" aria-label="รอบบิล"></select><ul id="hist"></ul><button>ปิด</button></form></dialog>
+<dialog id="win"><form method="dialog" class="stack" style="text-align:center"><h2>ยินดีด้วย!</h2><b id="winName"></b><div>คุณได้ยศ</div><div class="big" id="winRank"></div><button class="main">รับยศ</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const db = window.supabase?.createClient('https://vaqsbjwqytfkvghkgqej.supabase.co', 'sb_publishable_vSa5eCKR2jdGPbGtZdcw9w_kMW38qlT');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const RANKS = ['จอมพล', 'พลเอก', 'พลโท', 'พลตรี', 'พันเอก', 'ร้อยเอก', 'จ่าสิบเอก', 'สิบเอก'];
+let cfg = {}, members = [], history_ = [], isAdmin = false, timer;
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => t.hidden = true, 3500);
+}
+function check({ data, error }) { if (error) throw error; return data; }
+const when = d => d ? new Date(d).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+const paid = m => m.status === 'paid' || m.status === 'pending';
+
+function ranked() {
+  const t = m => new Date(m.paid_at || m.updated_at || 8e15).getTime();
+  const done = members.filter(paid).sort((a, b) => t(a) - t(b) || a.id - b.id);
+  return [...done.map((m, i) => ({ ...m, rank: RANKS[Math.min(i, 7)] })),
+          ...members.filter(m => !paid(m)).map(m => ({ ...m, rank: 'พลทหาร' }))];
+}
+
+function payload(id, amount) {
+  const f = (tag, v) => tag + String(v.length).padStart(2, '0') + v;
+  const n = id.replace(/\D/g, '');
+  const acc = n.length === 10 ? f('01', '0066' + n.slice(1)) : f(n.length === 13 ? '02' : '03', n);
+  const s = f('00', '01') + f('01', '12') + f('29', f('00', 'A000000677010111') + acc) +
+    f('53', '764') + f('54', amount.toFixed(2)) + f('58', 'TH') + '6304';
+  let crc = 0xFFFF;
+  for (const ch of s) {
+    crc ^= ch.charCodeAt(0) << 8;
+    for (let j = 0; j < 8; j++) crc = ((crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1) & 0xFFFF;
+  }
+  return s + crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function drawQR(id, amount) {
+  const box = document.createElement('div');
+  new QRCode(box, { text: payload(id, amount), width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M });
+  const c = document.createElement('canvas'); c.width = 400; c.height = 440;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 400, 440);
+  x.drawImage(box.querySelector('canvas'), 40, 40);
+  x.fillStyle = '#000'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center';
+  x.fillText(`${amount.toFixed(2)} บาท`, 200, 410);
+  $('qr').src = c.toDataURL();
+}
+
+async function load() {
+  try {
+    cfg = check(await db.from('wifi_settings').select('*').eq('id', 1).single());
+    if (!cfg.promptpay_id || cfg.promptpay_id === '0812345678') Object.assign(cfg, { promptpay_id: '0631491193', total_amount: 88 });
+    members = check(await db.from('wifi_members').select('*').order('id'));
+    const past = (await db.from('wifi_history').select('member_name,rank_title,status')).data || [];
+    points = {};
+    past.filter(paid).forEach(r => points[r.member_name] = (points[r.member_name] || 0) + value(r.rank_title));
+    render();
+  } catch (e) { toast('โหลดข้อมูลไม่สำเร็จ ลองรีเฟรช: ' + e.message); }
+}
+
+let points = {};
+function burst() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('i'); p.className = 'px';
+    p.style.cssText = `left:50%;top:45%;background:${['#2ce874','#ffbe2e','#38bdf8','#ff4d6d'][i % 4]}`;
+    ($('win').open ? $('win') : document.body).append(p);
+    p.animate([{ transform: 'none' }, { transform: `translate(${Math.random() * 360 - 180}px,${Math.random() * 500 - 250}px)`, opacity: 0 }],
+      { duration: 900, easing: 'steps(12)' }).onfinish = () => p.remove();
+  }
+}
+const value = r => { const i = RANKS.findIndex(n => r?.includes(n)); return i < 0 ? 0 : 8 - i; };
+function soldier(c, crown) {
+  const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+  return `<svg viewBox="0 0 14 16" shape-rendering="crispEdges" aria-hidden="true">${crown ? r(4,0,1,2,'#ffbe2e') + r(6,0,2,2,'#ffbe2e') + r(9,0,1,2,'#ffbe2e') : ''}${r(3,2,8,2,c)}${r(2,4,10,1,c)}${r(4,5,6,4,'#f2c29b')}${r(5,6,1,1,'#111')}${r(8,6,1,1,'#111')}${r(3,9,8,4,c)}${r(1,9,2,3,c)}${r(11,9,2,3,c)}${r(6,10,2,1,'#ffbe2e')}${r(4,13,2,3,'#667')}${r(8,13,2,3,'#667')}</svg>`;
+}
+function game() {
+  const done = ranked().filter(paid);
+  $('podium').innerHTML = [1, 0, 2].map(i => {
+    const m = done[i];
+    return `<div class="p${i + 1}">${soldier(m ? ['#2ce874', '#38bdf8', '#c084fc'][i] : '#475569', m && !i)}<b>${m ? esc(m.name) : 'ว่าง'}</b><div class="rank">${RANKS[i]}</div><div class="step">${i + 1}</div></div>`;
+  }).join('');
+  $('chips').innerHTML = members.map(m => `<button data-pick="${m.id}" aria-pressed="${$('who').value == m.id}">${esc(m.name)}</button>`).join('');
+  $('news').textContent = cfg.announcement || '';
+  $('newsBox').hidden = !cfg.announcement;
+}
+document.addEventListener('click', e => {
+  const id = e.target.dataset.pick;
+  if (id) { $('who').value = id; game(); }
+});
+$('file').onchange = () => {
+  const f = $('file').files[0];
+  $('peek').hidden = !f;
+  if (f) $('peek').src = URL.createObjectURL(f);
+};
+$('newsBtn').onclick = e => run(e.target, async () => check(await db.from('wifi_settings').update({ announcement: $('eNews').value.trim() }).eq('id', 1)), 'บันทึกประกาศแล้ว');
+function celebrate(name, rank) {
+  $('winName').textContent = name; $('winRank').textContent = rank;
+  $('win').showModal(); burst(); setTimeout(burst, 350); setTimeout(burst, 700);
+  navigator.vibrate?.(200);
+}
+$('testBtn').onclick = () => celebrate('ทดลอง', RANKS[0]);
+
+function render() {
+  const price = Number(cfg.total_amount);
+  $('cycle').textContent = cfg.billing_cycle;
+  $('pp').textContent = cfg.promptpay_id;
+  drawQR(cfg.promptpay_id, price);
+  game();
+  $('progress').textContent = `ส่งแล้ว ${members.filter(paid).length}/${members.length}`;
+  $('list').innerHTML = ranked().map(m => `<li>
+    <div class="row">
+      <div class="grow"><b>${esc(m.name)}</b> <span class="mute">⭐ ${points[m.name] || 0} แต้ม</span><div class="rank ${m.rank === 'จอมพล' ? 'top' : ''}">${m.rank}</div>
+        <div class="mute">${m.status === 'paid' ? 'ยืนยันแล้ว ✓ ' : m.status === 'pending' ? 'รอตรวจ ' : 'ยังไม่โอน'} ${paid(m) ? when(m.paid_at) : ''}</div></div>
+      ${m.slip_url ? `<img class="thumb" src="${esc(m.slip_url)}" data-slip alt="สลิปของ ${esc(m.name)}">` : ''}
     </div>
-  </header>
-
-  <main class="max-w-lg mx-auto px-4 pt-5 space-y-5">
-
-    <!-- RPG Dialogue Alert Box -->
-    <div class="pixel-box p-3.5 border-l-4 border-l-[#ffbe2e] flex items-start gap-3">
-      <div class="font-pixel-en text-xs bg-[#ffbe2e] text-[#07090e] px-2 py-1 font-bold shrink-0 mt-0.5">
-        RANK
-      </div>
-      <div class="text-xs text-slate-200 leading-relaxed">
-        โอนไวติดยศ <span class="text-[#ffbe2e] font-bold">ผู้พัน (พันเอก)</span> ชื่อเด้งขึ้นท็อปเทียร์ทันที! โอนช้าสุดเป็น <span class="text-slate-400 font-bold">พลทหาร</span> ยอด <span class="text-[#2ce874] font-bold underline">88.00 บาท</span> <span class="text-[#ffbe2e] blink">▼</span>
-      </div>
-    </div>
-
-    <!-- Character + Bill Status Card -->
-    <section class="pixel-box p-4 sm:p-5 space-y-4">
-      <div class="grid grid-cols-12 gap-3 items-stretch">
-        <!-- Left: Cropped Black Cat Boss Frame -->
-        <div class="col-span-5 pixel-box-dark p-2 flex flex-col items-center justify-between relative min-h-[225px]">
-          <div class="w-full flex items-center justify-between mb-1">
-            <span class="font-pixel-en text-[9px] text-[#ffbe2e]">BOSS CAT</span>
-            <span class="text-[9px] text-slate-400">LV.99</span>
-          </div>
-          <div class="cat-crop-frame my-auto">
-            <img
-              src="4D889C2D-9A76-47BD-AD55-DCF6681EE8BF.jpeg"
-              alt="เฉาก๊วย"
-              class="cat-crop-img"
-            />
-          </div>
-          <span class="text-[11px] font-bold text-[#2ce874] bg-[#07090e] px-2 py-0.5 border border-[#2ce874]/40 w-full text-center truncate mt-1.5">
-            เฉาก๊วย • DEAR424
-          </span>
-        </div>
-
-        <!-- Right: Stats & Amount HUD -->
-        <div class="col-span-7 flex flex-col justify-between gap-2.5">
-          <div class="pixel-box-dark p-3">
-            <div class="font-pixel-en text-[10px] text-slate-400">PAYMENT DUE // PER USER</div>
-            <div class="flex items-baseline gap-1.5 mt-1">
-              <span id="perPersonAmount" class="font-pixel-en text-3xl sm:text-4xl font-bold text-[#2ce874]">88.00</span>
-              <span class="text-xs font-bold text-slate-300">THB</span>
-            </div>
-          </div>
-
-          <div class="pixel-box-dark p-3 space-y-1.5 text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-400">หัวตี้:</span>
-              <span class="text-[#38bdf8] font-semibold">ธนบดี (dear424)</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">กำลังพล:</span>
-              <span class="text-white font-bold"><span id="memberCountText">0</span> นาย</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-slate-400">พร้อมเพย์:</span>
-              <span id="promptpayMini" class="font-pixel-en text-[11px] text-[#ffbe2e]">0631491193</span>
-            </div>
-          </div>
-
-          <div class="bg-[#2ce874]/10 border border-[#2ce874]/40 px-2.5 py-1.5 text-[11px] text-[#2ce874] text-center font-medium">
-            ✓ ล็อกยอดตรง 88.- ไม่ต้องพิมพ์เอง
-          </div>
-        </div>
-      </div>
-
-      <!-- PromptPay QR Screen -->
-      <div class="bg-white border-4 border-[#07090e] p-4 text-slate-900 flex flex-col items-center">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="font-pixel-en px-2.5 py-0.5 bg-[#0f172a] text-[#2ce874] text-[10px] font-bold">PROMPTPAY QR</span>
-          <span class="text-xs font-bold text-slate-700">ยอด 88.00 บาท</span>
-        </div>
-
-        <div id="qrcodeHidden" class="hidden"></div>
-        <img id="qrReadyImage" src="" alt="PromptPay QR Code" class="w-52 h-auto border-2 border-slate-900 my-1 bg-white" />
-
-        <p class="text-[11px] text-slate-500 mt-1 text-center">
-          (กดปุ่มด้านล่าง หรือแตะค้างที่รูป QR เพื่อบันทึกลงเครื่อง)
-        </p>
-
-        <p class="text-xs text-slate-700 mt-1">
-          เบอร์พร้อมเพย์: <span id="promptpayDisplay" class="font-pixel-en font-bold text-slate-950">0631491193</span>
-        </p>
-
-        <div class="grid grid-cols-2 gap-2.5 w-full mt-3.5">
-          <button onclick="downloadQR()" class="pixel-btn flex items-center justify-center gap-1.5 bg-[#2ce874] hover:bg-[#4ff58e] text-[#07090e] text-xs font-bold py-2.5 px-3">
-            <span>↓ บันทึกรูป QR</span>
-          </button>
-          <button onclick="copyPromptPay()" class="pixel-btn flex items-center justify-center gap-1.5 bg-slate-200 hover:bg-slate-300 text-slate-900 text-xs font-bold py-2.5 px-3">
-            <span>❐ คัดลอกเบอร์</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Upload Slip Section -->
-    <section class="pixel-box p-5 space-y-3.5">
-      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2">
-        <h2 class="font-bold text-sm text-white flex items-center gap-2">
-          <span class="font-pixel-en text-xs text-[#38bdf8]">[UPLOAD]</span>
-          ส่งสลิปเลื่อนยศทหาร
-        </h2>
-        <span class="font-pixel-en text-[10px] text-[#2ce874]">OPEN ALL SIZES</span>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1.5 font-medium">1. เลือกรายชื่อกำลังพล</label>
-          <select id="memberSelect" class="w-full pixel-box-dark px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#2ce874]">
-            <option value="">-- เลือกชื่อของคุณ --</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1.5 font-medium">2. แนบรูปสลิปโอนเงิน (รองรับทุกขนาดจอ มือถือ/จอพับ/iPad — โชว์ให้ทุกคนเห็น)</label>
-          <input type="file" id="slipFile" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:border-2 file:border-[#07090e] file:text-xs file:font-bold file:bg-[#28324b] file:text-[#2ce874] hover:file:bg-[#344161] pixel-box-dark p-1.5" />
-        </div>
-        <button onclick="uploadSlip()" id="uploadBtn" class="pixel-btn w-full bg-[#38bdf8] hover:bg-[#5cc9fa] text-[#07090e] font-bold text-sm py-3">
-          ส่งสลิปรายงานตัวทันที ►
-        </button>
-      </div>
-    </section>
-
-    <!-- Military Rank Leaderboard -->
-    <section class="pixel-box p-5 space-y-3.5">
-      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2">
-        <h2 class="font-bold text-sm text-white flex items-center gap-2">
-          <span class="font-pixel-en text-xs text-[#ffbe2e]">[TOP TIER]</span>
-          ทำเนียบยศทหารสายเปย์
-        </h2>
-        <span id="paidProgress" class="font-pixel-en text-[11px] text-[#2ce874] bg-[#0d111a] px-2.5 py-1 border border-[#2ce874]/40">
-          0/0 PAID
-        </span>
-      </div>
-      <div id="memberList" class="space-y-2.5">
-        <p class="text-xs text-slate-400 text-center py-4">กำลังโหลดทำเนียบกำลังพล...</p>
-      </div>
-    </section>
-
-    <!-- Admin Panel (Hidden until unlocked) -->
-    <section id="adminPanel" class="hidden pixel-box p-5 border-2 border-[#ffbe2e] space-y-4">
-      <div class="flex items-center justify-between border-b-2 border-[#0d111a] pb-2.5">
-        <h2 class="font-pixel-en text-xs text-[#ffbe2e]">GM CONTROL // DEAR424</h2>
-        <button onclick="logoutAdmin()" class="text-xs text-slate-400 hover:text-white underline">ล็อกเอาต์</button>
-      </div>
-
-      <!-- Quick Announce Button -->
-      <div class="bg-[#38bdf8]/10 border border-[#38bdf8]/40 p-3 space-y-2">
-        <p class="text-xs font-bold text-[#38bdf8]">แจ้งเตือนวันเงินเดือนออก (ส่งเข้ากลุ่มแชท)</p>
-        <button onclick="copyPaydayNotice()" class="pixel-btn w-full bg-[#38bdf8] hover:bg-[#5cc9fa] text-[#07090e] font-bold text-xs py-2.5">
-          คัดลอกข้อความประกาศทวงค่าเน็ต (พร้อมลิงก์เว็บ)
-        </button>
-      </div>
-
-      <!-- Bill Settings -->
-      <div class="space-y-2.5">
-        <p class="text-xs font-bold text-slate-200">1. ตั้งค่ารอบบิล ยอดต่อคน และพร้อมเพย์</p>
-        <input type="text" id="editCycle" placeholder="ชื่อรอบบิล เช่น รอบเดือน ธันวาคม 2569" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">ยอดต่อคน (บาท)</label>
-            <input type="number" id="editFixedPrice" value="88" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-slate-400 mb-1">เบอร์พร้อมเพย์</label>
-            <input type="text" id="editPromptpay" value="0631491193" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">รหัส PIN แอดมิน</label>
-          <input type="text" id="editPin" placeholder="รหัส PIN แอดมิน" class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Discord Webhook URL (แจ้งเตือนอัตโนมัติเวลาคนส่งสลิป)</label>
-          <input type="text" id="editDiscordWebhook" placeholder="https://discord.com/api/webhooks/..." class="w-full pixel-box-dark px-3 py-2 text-xs text-white" />
-        </div>
-        <button onclick="saveSettings()" class="pixel-btn w-full bg-[#ffbe2e] hover:bg-[#ffd05b] text-[#07090e] font-bold text-xs py-2.5">
-          บันทึกการตั้งค่าทั้งหมด
-        </button>
-      </div>
-
-      <!-- Add Member -->
-      <div class="space-y-2 pt-3 border-t-2 border-[#0d111a]">
-        <p class="text-xs font-bold text-slate-200">2. เพิ่มกำลังพลเข้าตี้</p>
-        <div class="flex gap-2">
-          <input type="text" id="newMemberName" placeholder="พิมพ์ชื่อ เช่น หมูก๊อป" class="flex-1 pixel-box-dark px-3 py-2 text-xs text-white" />
-          <button onclick="addMember()" class="pixel-btn bg-[#2ce874] text-[#07090e] text-xs font-bold px-4 py-2">+ เพิ่ม</button>
-        </div>
-      </div>
-
-      <!-- Archive & Start New Cycle -->
-      <div class="pt-3 border-t-2 border-[#0d111a] space-y-2">
-        <p class="text-xs font-bold text-[#2ce874]">3. ปิดยอดประจำเดือน (เก็บสลิปเข้าประวัติ + เริ่มรอบใหม่)</p>
-        <button onclick="archiveAndResetCycle()" id="archiveBtn" class="pixel-btn w-full bg-[#2ce874] hover:bg-[#4ff58e] text-[#07090e] text-xs font-bold py-3">
-          เสร็จสิ้นรอบเดือนนี้ (บันทึกประวัติ & เริ่มรอบใหม่)
-        </button>
-      </div>
-    </section>
-
-    <!-- Footer Credit -->
-    <footer class="text-center pt-4 pb-6 border-t-2 border-[#1e293b] space-y-1">
-      <p class="font-pixel-en text-[10px] text-slate-400">
-        CREATED &amp; DEVELOPED BY <span class="text-[#2ce874] font-bold">THANABODEE (DEAR424)</span>
-      </p>
-      <p class="text-[11px] text-slate-500">
-        ระบบหารค่า Wi-Fi &amp; จัดอันดับยศทหารอัตโนมัติ • พัฒนาโดย ธนบดี ไวยวรณ์
-      </p>
-    </footer>
-
-  </main>
-
-  <!-- Slip Preview Modal -->
-  <div id="slipModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeSlipModal()">
-    <div class="pixel-box max-w-sm w-full p-4 space-y-3" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
-        <h3 id="slipModalTitle" class="text-sm font-bold text-white">หลักฐานที่อัปโหลด</h3>
-        <button onclick="closeSlipModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
-      </div>
-      <img id="slipModalImg" src="" alt="Slip" class="w-full max-h-[65vh] object-contain bg-black border-2 border-[#0d111a]" />
-    </div>
-  </div>
-
-  <!-- QR Image Save Modal -->
-  <div id="qrPreviewModal" class="fixed inset-0 z-50 hidden bg-black/90 flex items-center justify-center p-4" onclick="closeQrPreviewModal()">
-    <div class="pixel-box max-w-xs w-full p-4 space-y-3 text-center" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2">
-        <h3 class="text-xs font-bold text-[#2ce874]">แตะค้างที่รูปเพื่อบันทึกลงเครื่อง</h3>
-        <button onclick="closeQrPreviewModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
-      </div>
-      <img id="qrPreviewImg" src="" alt="QR Code" class="w-full bg-white border-2 border-[#0d111a]" />
-      <p class="text-[11px] text-slate-300">กดค้างที่รูป QR ด้านบน แล้วเลือก <span class="text-[#ffbe2e] font-bold">"บันทึกรูปภาพ"</span> หรือ <span class="text-[#2ce874] font-bold">"Save Image"</span></p>
-    </div>
-  </div>
-
-  <!-- History Archive Modal -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4" onclick="closeHistoryModal()">
-    <div class="pixel-box max-w-md w-full p-4 space-y-3 max-h-[85vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center border-b-2 border-[#0d111a] pb-2 shrink-0">
-        <h3 class="font-bold text-sm text-[#38bdf8]">ประวัติการโอน &amp; สลิปย้อนหลัง</h3>
-        <button onclick="closeHistoryModal()" class="pixel-btn bg-slate-700 text-white text-xs px-2.5 py-1">X ปิด</button>
-      </div>
-      <div class="shrink-0">
-        <select id="historyRoundSelect" onchange="renderHistoryList()" class="w-full pixel-box-dark px-3 py-2 text-xs text-white">
-          <option value="">กำลังโหลดประวัติ...</option>
-        </select>
-      </div>
-      <div id="historyListContainer" class="overflow-y-auto space-y-2 flex-1 pr-1">
-        <p class="text-xs text-slate-400 text-center py-6">ยังไม่มีประวัติรอบที่ปิดยอดแล้ว</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin PIN Modal -->
-  <div id="pinModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
-    <div class="pixel-box max-w-xs w-full p-5 space-y-3">
-      <h3 class="font-pixel-en text-xs text-[#ffbe2e] text-center">ENTER GM PIN</h3>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="****" class="w-full pixel-box-dark px-3 py-2.5 text-sm text-white text-center tracking-widest" />
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="closePinModal()" class="pixel-btn bg-slate-700 text-slate-200 text-xs py-2">ยกเลิก</button>
-        <button onclick="verifyAdminPin()" class="pixel-btn bg-[#2ce874] text-[#07090e] font-bold text-xs py-2">ตกลง</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = 'https://vaqsbjwqytfkvghkgqej.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_vSa5eCKR2jdGPbGtZdcw9w_kMW38qlT';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const DEFAULT_PROMPTPAY = '0631491193';
-    const DEFAULT_PRICE = 88;
-
-    let currentSettings = {
-      billing_cycle: 'รอบเดือนปัจจุบัน',
-      total_amount: DEFAULT_PRICE,
-      promptpay_id: DEFAULT_PROMPTPAY,
-      admin_pin: '1234'
-    };
-    let members = [];
-    let historyRecords = [];
-    let isAdmin = false;
-    let currentPerPerson = DEFAULT_PRICE;
-    let currentQrDataUrl = '';
-    let toastTimer = null;
-
-    function showNotify(message, type = 'success') {
-      const toast = document.getElementById('toast');
-      const icon = document.getElementById('toastIcon');
-      const msg = document.getElementById('toastMsg');
-
-      toast.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 pixel-box text-xs font-semibold flex items-center gap-2.5 toast-show';
-
-      if (type === 'error') {
-        toast.style.borderColor = '#ff4d6d';
-        icon.style.color = '#ff4d6d';
-        icon.textContent = '[ERR]';
-      } else if (type === 'warn') {
-        toast.style.borderColor = '#ffbe2e';
-        icon.style.color = '#ffbe2e';
-        icon.textContent = '[!]';
-      } else {
-        toast.style.borderColor = '#2ce874';
-        icon.style.color = '#2ce874';
-        icon.textContent = '[OK]';
-      }
-
-      msg.textContent = message;
-      toast.classList.remove('hidden');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 4200);
-    }
-
-    function getMilitaryRank(rankIndex, hasPaid) {
-      if (!hasPaid) {
-        return {
-          tierBadge: '',
-          title: 'พลทหาร (เข้าเวร)',
-          shortTitle: 'พลทหาร',
-          color: '#94a3b8',
-          bg: 'rgba(148, 163, 184, 0.12)',
-          border: '#475569',
-          insigniaSvg: `
-            <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-              <rect x="3" y="2" width="20" height="30" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-              <circle cx="13" cy="7" r="2" fill="#94a3b8"/>
-            </svg>
-          `
-        };
-      }
-
-      const rankNum = rankIndex + 1;
-
-      if (rankIndex === 0) {
-        return {
-          tierBadge: `#${rankNum} TOP TIER`,
-          title: 'พันเอก (ผู้พันสายเปย์)',
-          shortTitle: 'พันเอก',
-          color: '#ffbe2e',
-          bg: 'rgba(255, 190, 46, 0.16)',
-          border: '#ffbe2e',
-          insigniaSvg: `
-            <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-              <rect x="2" y="2" width="22" height="30" rx="2" fill="#29200a" stroke="#ffbe2e" stroke-width="2"/>
-              <polygon points="13,5 14.3,8 17.5,8 15,9.8 16,12.8 13,11 10,12.8 11,9.8 8.5,8 11.7,8" fill="#ffbe2e"/>
-              <polygon points="8,14 9,16.2 11.3,16.2 9.5,17.5 10.2,19.7 8,18.4 5.8,19.7 6.5,17.5 4.7,16.2 7,16.2" fill="#ffbe2e"/>
-              <polygon points="18,14 19,16.2 21.3,16.2 19.5,17.5 20.2,19.7 18,18.4 15.8,19.7 16.5,17.5 14.7,16.2 17,16.2" fill="#ffbe2e"/>
-              <path d="M6 25 Q13 29 20 25" stroke="#ffbe2e" stroke-width="2.5" fill="none"/>
-              <path d="M8 22 Q13 25 18 22" stroke="#ffbe2e" stroke-width="2" fill="none"/>
-            </svg>
-          `
-        };
-      }
-
-      if (rankIndex === 1) {
-        return {
-          tierBadge: `#${rankNum}`,
-          title: 'ร้อยเอก (ผู้กอง)',
-          shortTitle: 'ร้อยเอก',
-          color: '#38bdf8',
-          bg: 'rgba(56, 189, 248, 0.15)',
-          border: '#38bdf8',
-          insigniaSvg: `
-            <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-              <rect x="2" y="2" width="22" height="30" rx="2" fill="#0c2233" stroke="#38bdf8" stroke-width="2"/>
-              <polygon points="13,6 14.3,9 17.5,9 15,10.8 16,13.8 13,12 10,13.8 11,10.8 8.5,9 11.7,9" fill="#38bdf8"/>
-              <polygon points="13,15 14.3,18 17.5,18 15,19.8 16,22.8 13,21 10,22.8 11,19.8 8.5,18 11.7,18" fill="#38bdf8"/>
-              <polygon points="13,23 14.3,26 17.5,26 15,27.8 16,30.8 13,29 10,30.8 11,27.8 8.5,26 11.7,26" fill="#38bdf8"/>
-            </svg>
-          `
-        };
-      }
-
-      if (rankIndex === 2) {
-        return {
-          tierBadge: `#${rankNum}`,
-          title: 'ร้อยโท (หมวด)',
-          shortTitle: 'ร้อยโท',
-          color: '#2ce874',
-          bg: 'rgba(44, 232, 116, 0.14)',
-          border: '#2ce874',
-          insigniaSvg: `
-            <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-              <rect x="2" y="2" width="22" height="30" rx="2" fill="#0c2618" stroke="#2ce874" stroke-width="2"/>
-              <polygon points="13,8 14.5,11.5 18,11.5 15.2,13.6 16.2,17 13,14.9 9.8,17 10.8,13.6 8,11.5 11.5,11.5" fill="#2ce874"/>
-              <polygon points="13,19 14.5,22.5 18,22.5 15.2,24.6 16.2,28 13,25.9 9.8,28 10.8,24.6 8,22.5 11.5,22.5" fill="#2ce874"/>
-            </svg>
-          `
-        };
-      }
-
-      if (rankIndex === 3) {
-        return {
-          tierBadge: `#${rankNum}`,
-          title: 'จ่าสิบเอก (จ่ากองร้อย)',
-          shortTitle: 'จ่าสิบเอก',
-          color: '#c084fc',
-          bg: 'rgba(192, 132, 252, 0.14)',
-          border: '#c084fc',
-          insigniaSvg: `
-            <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-              <rect x="2" y="2" width="22" height="30" rx="2" fill="#221233" stroke="#c084fc" stroke-width="2"/>
-              <polyline points="6,12 13,7 20,12" fill="none" stroke="#c084fc" stroke-width="2.2"/>
-              <polyline points="6,17 13,12 20,17" fill="none" stroke="#c084fc" stroke-width="2.2"/>
-              <polyline points="6,22 13,17 20,22" fill="none" stroke="#c084fc" stroke-width="2.2"/>
-              <path d="M6 25 Q13 29 20 25" stroke="#c084fc" stroke-width="2.2" fill="none"/>
-            </svg>
-          `
-        };
-      }
-
-      return {
-        tierBadge: `#${rankNum}`,
-        title: `สิบเอก (หมู่ลำดับ ${rankNum})`,
-        shortTitle: 'สิบเอก',
-        color: '#f472b6',
-        bg: 'rgba(244, 114, 182, 0.14)',
-        border: '#f472b6',
-        insigniaSvg: `
-          <svg width="26" height="34" viewBox="0 0 26 34" class="shrink-0">
-            <rect x="2" y="2" width="22" height="30" rx="2" fill="#2b1220" stroke="#f472b6" stroke-width="2"/>
-            <polyline points="6,14 13,9 20,14" fill="none" stroke="#f472b6" stroke-width="2.2"/>
-            <polyline points="6,19 13,14 20,19" fill="none" stroke="#f472b6" stroke-width="2.2"/>
-            <polyline points="6,24 13,19 20,24" fill="none" stroke="#f472b6" stroke-width="2.2"/>
-          </svg>
-        `
-      };
-    }
-
-    function validateSlipImage(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        return { ok: false, reason: 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาเลือกไฟล์รูปภาพเท่านั้น' };
-      }
-      return { ok: true };
-    }
-
-    function crc16(data) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < data.length; i++) {
-        crc ^= data.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-        }
-      }
-      return (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
-    }
-
-    function formatTLV(tag, value) {
-      return tag + value.length.toString().padStart(2, '0') + value;
-    }
-
-    function generatePromptPayPayload(target, amount) {
-      const clean = target.replace(/[^0-9]/g, '');
-      let accTag = '';
-      if (clean.length === 10) {
-        accTag = formatTLV('01', '0066' + clean.substring(1));
-      } else if (clean.length === 13) {
-        accTag = formatTLV('02', clean);
-      } else {
-        accTag = formatTLV('03', clean);
-      }
-
-      const merchantInfo = formatTLV('29', formatTLV('00', 'A000000677010111') + accTag);
-      const amountStr = Number(amount).toFixed(2);
-      let payload =
-        formatTLV('00', '01') +
-        formatTLV('01', Number(amount) > 0 ? '12' : '11') +
-        merchantInfo +
-        formatTLV('53', '764') +
-        (Number(amount) > 0 ? formatTLV('54', amountStr) : '') +
-        formatTLV('58', 'TH') +
-        '6304';
-
-      return payload + crc16(payload);
-    }
-
-    function renderQRCode(promptpayId, amount) {
-      const qrContainer = document.getElementById('qrcodeHidden');
-      const readyImg = document.getElementById('qrReadyImage');
-      qrContainer.innerHTML = '';
-      if (!promptpayId) return;
-
-      const payload = generatePromptPayPayload(promptpayId, amount);
-      new QRCode(qrContainer, {
-        text: payload,
-        width: 280,
-        height: 280,
-        colorDark: '#07090e',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
-      setTimeout(() => {
-        const qrCanvas = qrContainer.querySelector('canvas');
-        const qrImg = qrContainer.querySelector('img');
-        const source = qrCanvas || qrImg;
-        if (!source) return;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = 440;
-        canvas.height = 530;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = '#07090e';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-
-        ctx.fillStyle = '#07090e';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('WI-FI SHABUSHI • DEAR424', 220, 52);
-
-        ctx.fillStyle = '#059669';
-        ctx.font = 'bold 30px sans-serif';
-        ctx.fillText(`ยอดโอน ${Number(amount).toFixed(2)} บาท`, 220, 94);
-
-        ctx.drawImage(source, 75, 120, 290, 290);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 18px sans-serif';
-        ctx.fillText(`PromptPay: ${promptpayId}`, 220, 448);
-        ctx.fillStyle = '#475569';
-        ctx.font = '15px sans-serif';
-        ctx.fillText(`${currentSettings.billing_cycle} (ธนบดี)`, 220, 480);
-
-        currentQrDataUrl = canvas.toDataURL('image/png');
-        readyImg.src = currentQrDataUrl;
-      }, 60);
-    }
-
-    async function downloadQR() {
-      if (!currentQrDataUrl) return showNotify('กำลังสร้างรูป QR กรุณากดอีกครั้ง', 'warn');
-
-      const fileName = `QR-WiFi-DEAR424-${currentPerPerson.toFixed(0)}THB.png`;
-
-      try {
-        const res = await fetch(currentQrDataUrl);
-        const blob = await res.blob();
-
-        if (navigator.canShare) {
-          const file = new File([blob], fileName, { type: 'image/png' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              title: 'PromptPay QR - WI-FI SHABUSHI'
-            });
-            showNotify('เรียบร้อย!');
-            return;
-          }
-        }
-
-        document.getElementById('qrPreviewImg').src = currentQrDataUrl;
-        document.getElementById('qrPreviewModal').classList.remove('hidden');
-
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = blobUrl;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          document.getElementById('qrPreviewImg').src = currentQrDataUrl;
-          document.getElementById('qrPreviewModal').classList.remove('hidden');
-        }
-      }
-    }
-
-    function closeQrPreviewModal() {
-      document.getElementById('qrPreviewModal').classList.add('hidden');
-    }
-
-    function copyPromptPay() {
-      if (!currentSettings.promptpay_id) return;
-      navigator.clipboard.writeText(currentSettings.promptpay_id);
-      showNotify(`คัดลอกเบอร์ ${currentSettings.promptpay_id} แล้ว (ยอด ${currentPerPerson.toFixed(2)} บาท)`);
-    }
-
-    function copyPaydayNotice() {
-      const url = window.location.href;
-      const text = `📢 เงินเดือนออกแล้วกำลังพล! ได้เวลาหารค่า Wi-Fi (${currentSettings.billing_cycle})\n💰 ยอดคนละ ${currentPerPerson.toFixed(2)} บาท\n🎖️ ใครโอนคนแรกรับยศ "พันเอก (ผู้พัน)" โอนช้าสุดเป็นพลทหาร!\n👉 กดสแกน QR และส่งสลิปได้ที่: ${url}`;
-      navigator.clipboard.writeText(text);
-      showNotify('คัดลอกข้อความประกาศทวงค่าเน็ตแล้ว เอาไปวางในกลุ่มแชทได้เลย!');
-    }
-
-    async function loadData() {
-      const { data: settingsData } = await db.from('wifi_settings').select('*').eq('id', 1).single();
-      if (settingsData) {
-        currentSettings = settingsData;
-        if (currentSettings.promptpay_id === '0812345678' || !currentSettings.promptpay_id) {
-          currentSettings.promptpay_id = DEFAULT_PROMPTPAY;
-          currentSettings.total_amount = DEFAULT_PRICE;
-        }
-      }
-
-      const { data: membersData } = await db.from('wifi_members').select('*').order('id', { ascending: true });
-      members = membersData || [];
-
-      renderUI();
-    }
-
-    function formatTimeTH(isoStr) {
-      if (!isoStr) return '';
-      const d = new Date(isoStr);
-      return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
-    }
-
-    function getSortedRankedMembers() {
-      const paidOrPending = members
-        .filter(m => m.status === 'paid' || m.status === 'pending')
-        .sort((a, b) => {
-          const timeStrA = a.paid_at || a.updated_at;
-          const timeStrB = b.paid_at || b.updated_at;
-          const tA = timeStrA ? new Date(timeStrA).getTime() : Number.MAX_SAFE_INTEGER;
-          const tB = timeStrB ? new Date(timeStrB).getTime() : Number.MAX_SAFE_INTEGER;
-          if (tA !== tB) return tA - tB;
-          return a.id - b.id;
-        });
-
-      const unpaid = members
-        .filter(m => m.status !== 'paid' && m.status !== 'pending')
-        .sort((a, b) => a.id - b.id);
-
-      return [
-        ...paidOrPending.map((m, idx) => ({
-          ...m,
-          effectiveTime: m.paid_at || m.updated_at,
-          rankInfo: getMilitaryRank(idx, true)
-        })),
-        ...unpaid.map((m) => ({
-          ...m,
-          effectiveTime: null,
-          rankInfo: getMilitaryRank(-1, false)
-        }))
-      ];
-    }
-
-    function renderUI() {
-      const count = members.length;
-      currentPerPerson = Number(currentSettings.total_amount || DEFAULT_PRICE);
-
-      document.getElementById('headerCycle').textContent = currentSettings.billing_cycle || 'รอบปัจจุบัน';
-      document.getElementById('perPersonAmount').textContent = currentPerPerson.toFixed(2);
-      document.getElementById('memberCountText').textContent = count;
-      document.getElementById('promptpayDisplay').textContent = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
-      document.getElementById('promptpayMini').textContent = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
-
-      renderQRCode(currentSettings.promptpay_id, currentPerPerson);
-
-      const select = document.getElementById('memberSelect');
-      select.innerHTML = '<option value="">-- เลือกชื่อของคุณ --</option>' +
-        members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-
-      document.getElementById('editCycle').value = currentSettings.billing_cycle || '';
-      document.getElementById('editFixedPrice').value = currentPerPerson;
-      document.getElementById('editPromptpay').value = currentSettings.promptpay_id || DEFAULT_PROMPTPAY;
-      document.getElementById('editPin').value = currentSettings.admin_pin || '1234';
-      document.getElementById('editDiscordWebhook').value = localStorage.getItem('dear424_discord_webhook') || '';
-
-      const paidCount = members.filter(m => m.status === 'paid' || m.status === 'pending').length;
-      document.getElementById('paidProgress').textContent = `${paidCount}/${count} PAID`;
-
-      const list = document.getElementById('memberList');
-      if (count === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีรายชื่อ (แอดมินกดเพิ่มรายชื่อได้เลย)</p>';
-        return;
-      }
-
-      const rankedList = getSortedRankedMembers();
-
-      list.innerHTML = rankedList.map((m) => {
-        const r = m.rankInfo;
-        let statusBadge = '';
-        if (m.status === 'paid') {
-          statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#2ce874]/15 text-[#2ce874] border border-[#2ce874]">ยืนยันแล้ว ✓</span>';
-        } else if (m.status === 'pending') {
-          statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#ffbe2e]/15 text-[#ffbe2e] border border-[#ffbe2e]">แนบรูปแล้ว</span>';
-        } else {
-          statusBadge = '<span class="font-pixel-en px-2 py-0.5 text-[9px] font-bold bg-[#ff4d6d]/15 text-[#ff4d6d] border border-[#ff4d6d]">รอโอน</span>';
-        }
-
-        const tierChip = r.tierBadge
-          ? `<span class="font-pixel-en text-[9px] font-bold px-1.5 py-0.5 bg-[#07090e]" style="color: ${r.color}; border: 1px solid ${r.border};">${r.tierBadge}</span>`
-          : '';
-
-        const timeLabel = m.effectiveTime ? `<span class="text-[10px] text-slate-400">• ${formatTimeTH(m.effectiveTime)}</span>` : '';
-
-        const publicSlipPreview = m.slip_url
-          ? `
-            <div onclick="openSlipModal('${m.name} (${r.shortTitle})', '${m.slip_url}')" class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center gap-2.5 cursor-pointer group">
-              <img src="${m.slip_url}" alt="หลักฐานของ ${m.name}" class="w-12 h-14 object-cover border-2 border-[#38bdf8] bg-black shrink-0 group-hover:scale-105 transition-transform" />
-              <div class="text-[11px] min-w-0">
-                <div class="text-[#38bdf8] font-bold underline">หลักฐานที่อัปโหลด (แตะเพื่อดูรูปใหญ่)</div>
-                <div class="text-slate-400 text-[10px]">แสดงสาธารณะให้สมาชิกทุกคนตรวจสอบ</div>
-              </div>
-            </div>
-          `
-          : '';
-
-        const adminActions = isAdmin ? `
-          <div class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800">
-            <button onclick="setStatus(${m.id}, 'paid')" class="pixel-btn text-[11px] px-2.5 py-1 bg-[#2ce874] text-[#07090e] font-bold">ยืนยันจ่าย</button>
-            <button onclick="setStatus(${m.id}, 'unpaid')" class="pixel-btn text-[11px] px-2.5 py-1 bg-slate-700 text-slate-200">รีเซ็ตคนนี้</button>
-            <button onclick="deleteMember(${m.id})" class="pixel-btn text-[11px] px-2.5 py-1 bg-[#ff4d6d] text-white ml-auto">ลบ</button>
-          </div>
-        ` : '';
-
-        return `
-          <div class="pixel-box-dark p-3" style="border-left: 4px solid ${r.border};">
-            <div class="flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${r.insigniaSvg}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    ${tierChip}
-                    <span class="font-bold text-sm text-white truncate">${m.name}</span>
-                  </div>
-                  <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                    <span class="text-[11px] font-bold px-1.5 py-0.2 rounded" style="color: ${r.color}; background: ${r.bg};">
-                      ${r.title}
-                    </span>
-                    ${timeLabel}
-                  </div>
-                </div>
-              </div>
-              <div class="shrink-0">
-                ${statusBadge}
-              </div>
-            </div>
-            ${publicSlipPreview}
-            ${adminActions}
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function notifyDiscord(memberName, slipUrl) {
-      const webhookUrl = localStorage.getItem('dear424_discord_webhook');
-      if (!webhookUrl) return;
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            content: `🎖️ **รายงานตัวโอนค่า Wi-Fi Shabushi (${currentSettings.billing_cycle})**\n• กำลังพล: **${memberName}**\n• ยอดชำระ: **${currentPerPerson.toFixed(2)} บาท**\n• หลักฐานสลิป: ${slipUrl}`
-          })
-        });
-      } catch (e) {
-        console.warn('Discord notify skipped:', e);
-      }
-    }
-
-    async function uploadSlip() {
-      const memberId = document.getElementById('memberSelect').value;
-      const fileInput = document.getElementById('slipFile');
-      const file = fileInput.files[0];
-
-      if (!memberId) return showNotify('กรุณาเลือกชื่อของคุณก่อนส่งสลิป', 'warn');
-      if (!file) return showNotify('กรุณาเลือกรูปสลิปโอนเงินก่อน', 'warn');
-
-      const check = validateSlipImage(file);
-      if (!check.ok) {
-        fileInput.value = '';
-        return showNotify(check.reason, 'error');
-      }
-
-      const btn = document.getElementById('uploadBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังอัปโหลดขึ้นฐานข้อมูล...';
-      const memberObj = members.find(m => String(m.id) === String(memberId));
-
-      try {
-        const ext = file.name.split('.').pop() || 'jpg';
-        const monthFolder = new Date().toISOString().slice(0, 7);
-        const fileName = `${monthFolder}/slip_${memberId}_${Date.now()}.${ext}`;
-
-        const { error: upErr } = await db.storage.from('slips').upload(fileName, file);
-        if (upErr) throw upErr;
-
-        const { data: pubData } = db.storage.from('slips').getPublicUrl(fileName);
-        const nowIso = new Date().toISOString();
-
-        const paidAtValue = memberObj && memberObj.paid_at ? memberObj.paid_at : nowIso;
-
-        let { error: dbErr } = await db.from('wifi_members')
-          .update({
-            status: 'pending',
-            slip_url: pubData.publicUrl,
-            paid_at: paidAtValue,
-            updated_at: nowIso
-          })
-          .eq('id', memberId);
-
-        if (dbErr && dbErr.message && dbErr.message.includes('paid_at')) {
-          const fallbackRes = await db.from('wifi_members')
-            .update({
-              status: 'pending',
-              slip_url: pubData.publicUrl,
-              updated_at: nowIso
-            })
-            .eq('id', memberId);
-          dbErr = fallbackRes.error;
-        }
-        if (dbErr) throw dbErr;
-
-        await notifyDiscord(memberObj ? memberObj.name : 'สมาชิก', pubData.publicUrl);
-
-        fileInput.value = '';
-        showNotify(`อัปโหลดของ ${memberObj ? memberObj.name : ''} เรียบร้อย! โชว์ขึ้นท็อปเทียร์แล้ว`);
-        await loadData();
-      } catch (err) {
-        showNotify('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'ส่งสลิปรายงานตัวทันที ►';
-      }
-    }
-
-    async function archiveAndResetCycle() {
-      const roundName = currentSettings.billing_cycle || `รอบเดือน ${new Date().toISOString().slice(0, 7)}`;
-      if (!confirm(`ยืนยัน "เสร็จสิ้นรอบ ${roundName}"?\n\nระบบจะบันทึกชื่อ ยศทหาร และรูปสลิปของทุกคนเก็บไว้ในหน้าประวัติย้อนหลัง และเคลียร์กระดานเพื่อเริ่มรอบเดือนใหม่`)) {
-        return;
-      }
-
-      const btn = document.getElementById('archiveBtn');
-      btn.disabled = true;
-      btn.textContent = 'กำลังบันทึกประวัติและสลิปทั้งหมด...';
-
-      try {
-        const rankedList = getSortedRankedMembers();
-        const archiveRows = rankedList.map(m => ({
-          round_name: roundName,
-          member_name: m.name,
-          status: m.status,
-          rank_title: m.rankInfo.title,
-          paid_at: m.effectiveTime || null,
-          slip_url: m.slip_url || ''
-        }));
-
-        const { error: histErr } = await db.from('wifi_history').insert(archiveRows);
-        if (histErr) throw histErr;
-
-        const { error: resetErr } = await db.from('wifi_members')
-          .update({ status: 'unpaid', slip_url: '', paid_at: null })
-          .neq('id', 0);
-        if (resetErr) throw resetErr;
-
-        showNotify(`บันทึกประวัติรอบ "${roundName}" เรียบร้อย! เริ่มรอบใหม่ได้เลย`);
-        await loadData();
-      } catch (err) {
-        showNotify('เกิดข้อผิดพลาดในการปิดรอบ: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'เสร็จสิ้นรอบเดือนนี้ (บันทึกประวัติ & เริ่มรอบใหม่)';
-      }
-    }
-
-    async function openHistoryModal() {
-      document.getElementById('historyModal').classList.remove('hidden');
-      const select = document.getElementById('historyRoundSelect');
-      const container = document.getElementById('historyListContainer');
-
-      select.innerHTML = '<option value="">กำลังโหลดประวัติ...</option>';
-      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">กำลังดึงข้อมูลจากฐานข้อมูล...</p>';
-
-      const { data, error } = await db.from('wifi_history')
-        .select('*')
-        .order('archived_at', { ascending: false });
-
-      if (error) {
-        container.innerHTML = `<p class="text-xs text-red-400 text-center py-4">โหลดประวัติไม่สำเร็จ: ${error.message}</p>`;
-        return;
-      }
-
-      historyRecords = data || [];
-      if (historyRecords.length === 0) {
-        select.innerHTML = '<option value="">-- ยังไม่มีประวัติรอบที่ปิดยอด --</option>';
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">ยังไม่มีประวัติย้อนหลัง (จะแสดงเมื่อแอดมินกด "เสร็จสิ้นรอบเดือนนี้")</p>';
-        return;
-      }
-
-      const uniqueRounds = [...new Set(historyRecords.map(r => r.round_name))];
-      select.innerHTML = uniqueRounds.map(r => `<option value="${r}">${r}</option>`).join('');
-      renderHistoryList();
-    }
-
-    function renderHistoryList() {
-      const selectedRound = document.getElementById('historyRoundSelect').value;
-      const container = document.getElementById('historyListContainer');
-      const rows = historyRecords.filter(r => r.round_name === selectedRound);
-
-      if (rows.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ไม่พบข้อมูลในรอบนี้</p>';
-        return;
-      }
-
-      container.innerHTML = rows.map(r => {
-        const isPaid = r.status === 'paid' || r.status === 'pending';
-        const slipLink = r.slip_url
-          ? `<button onclick="openSlipModal('${r.member_name} (${r.round_name})', '${r.slip_url}')" class="pixel-btn bg-[#38bdf8] text-[#07090e] font-bold text-[11px] px-2.5 py-1">ดูรูป</button>`
-          : `<span class="text-[11px] text-slate-500">ไม่มีรูป</span>`;
-
-        return `
-          <div class="pixel-box-dark p-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-xs text-white">${r.member_name}</div>
-              <div class="text-[11px] ${isPaid ? 'text-[#2ce874]' : 'text-slate-400'}">
-                ${r.rank_title || (isPaid ? 'โอนแล้ว' : 'ยังไม่โอน')}
-              </div>
-              ${r.paid_at ? `<div class="text-[10px] text-slate-500">เวลา: ${formatTimeTH(r.paid_at)}</div>` : ''}
-            </div>
-            <div>${slipLink}</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function closeHistoryModal() {
-      document.getElementById('historyModal').classList.add('hidden');
-    }
-
-    function toggleAdminModal() {
-      if (isAdmin) {
-        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
-      } else {
-        document.getElementById('pinInput').value = '';
-        document.getElementById('pinModal').classList.remove('hidden');
-      }
-    }
-    function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
-    function verifyAdminPin() {
-      const pin = document.getElementById('pinInput').value;
-      if (pin === (currentSettings.admin_pin || '1234')) {
-        isAdmin = true;
-        closePinModal();
-        document.getElementById('adminPanel').classList.remove('hidden');
-        document.getElementById('adminBtn').textContent = 'GM: ON';
-        showNotify('เข้าสู่โหมดแอดมิน DEAR424 แล้ว');
-        renderUI();
-      } else {
-        showNotify('รหัส PIN ไม่ถูกต้อง', 'error');
-      }
-    }
-    function logoutAdmin() {
-      isAdmin = false;
-      document.getElementById('adminPanel').classList.add('hidden');
-      document.getElementById('adminBtn').textContent = 'ADMIN';
-      showNotify('ออกจากโหมดแอดมินแล้ว', 'warn');
-      renderUI();
-    }
-
-    async function saveSettings() {
-      const payload = {
-        billing_cycle: document.getElementById('editCycle').value.trim(),
-        total_amount: Number(document.getElementById('editFixedPrice').value || DEFAULT_PRICE),
-        promptpay_id: document.getElementById('editPromptpay').value.trim() || DEFAULT_PROMPTPAY,
-        admin_pin: document.getElementById('editPin').value.trim() || '1234'
-      };
-      const webhookVal = document.getElementById('editDiscordWebhook').value.trim();
-      localStorage.setItem('dear424_discord_webhook', webhookVal);
-
-      const { error } = await db.from('wifi_settings').update(payload).eq('id', 1);
-      if (error) return showNotify('บันทึกไม่สำเร็จ: ' + error.message, 'error');
-      showNotify('บันทึกการตั้งค่าบิลและพร้อมเพย์เรียบร้อย');
-      await loadData();
-    }
-
-    async function addMember() {
-      const nameInput = document.getElementById('newMemberName');
-      const name = nameInput.value.trim();
-      if (!name) return showNotify('กรุณาพิมพ์ชื่อสมาชิกก่อน', 'warn');
-      const { error } = await db.from('wifi_members').insert([{ name, status: 'unpaid' }]);
-      if (error) return showNotify('เพิ่มรายชื่อไม่สำเร็จ: ' + error.message, 'error');
-      nameInput.value = '';
-      showNotify(`เพิ่ม "${name}" เข้าตี้เรียบร้อย`);
-      await loadData();
-    }
-
-    async function setStatus(id, status) {
-      const memberObj = members.find(m => m.id === id);
-      const nowIso = new Date().toISOString();
-      const updateData = { status, updated_at: nowIso };
-      if (status === 'paid' && (!memberObj || !memberObj.paid_at)) {
-        updateData.paid_at = nowIso;
-      } else if (status === 'unpaid') {
-        updateData.paid_at = null;
-        updateData.slip_url = '';
-      }
-      await db.from('wifi_members').update(updateData).eq('id', id);
-      showNotify(status === 'paid' ? 'ยืนยันยอดชำระเรียบร้อย ✓' : 'รีเซ็ตสถานะคนนี้แล้ว', status === 'paid' ? 'success' : 'warn');
-      await loadData();
-    }
-
-    async function deleteMember(id) {
-      if (!confirm('ลบรายชื่อนี้ออกจากตี้?')) return;
-      await db.from('wifi_members').delete().eq('id', id);
-      showNotify('ลบรายชื่อเรียบร้อย', 'warn');
-      await loadData();
-    }
-
-    function openSlipModal(name, url) {
-      document.getElementById('slipModalTitle').textContent = 'หลักฐานของ ' + name;
-      document.getElementById('slipModalImg').src = url;
-      document.getElementById('slipModal').classList.remove('hidden');
-    }
-    function closeSlipModal() { document.getElementById('slipModal').classList.add('hidden'); }
-
-    loadData();
-  </script>
+    ${isAdmin ? `<div class="row" data-id="${m.id}"><button data-act="paid">ยืนยัน</button><button data-act="unpaid">รีเซ็ต</button><button class="danger" data-act="del">ลบ</button></div>` : ''}
+  </li>`).join('') || '<li>ยังไม่มีสมาชิก ให้แอดมินเพิ่มชื่อก่อน</li>';
+  $('admin').hidden = !isAdmin;
+  $('adminBtn').textContent = isAdmin ? 'ออกจากโหมดแอดมิน' : 'เข้าโหมดแอดมิน';
+}
+
+// ครอบงานที่เขียนฐานข้อมูล: กันกดซ้ำ และแจ้ง error ทุกครั้ง
+async function run(btn, job, done) {
+  btn.disabled = true;
+  try { await job(); toast(done); await load(); return true; }
+  catch (e) { toast('ทำรายการไม่สำเร็จ: ' + e.message); }
+  finally { btn.disabled = false; }
+}
+
+$('sendBtn').onclick = e => {
+  const m = members.find(m => m.id == $('who').value), file = $('file').files[0];
+  if (!m || !file) return toast('เลือกชื่อและรูปสลิปก่อน');
+  if (!file.type.startsWith('image/')) return toast('ใช้ได้เฉพาะไฟล์รูปภาพ');
+  run(e.target, async () => {
+    const path = `${new Date().toISOString().slice(0, 7)}/slip_${m.id}_${Date.now()}.${file.name.split('.').pop()}`;
+    check(await db.storage.from('slips').upload(path, file));
+    const now = new Date().toISOString();
+    check(await db.from('wifi_members').update({
+      status: 'pending', slip_url: db.storage.from('slips').getPublicUrl(path).data.publicUrl,
+      paid_at: m.paid_at || now, updated_at: now
+    }).eq('id', m.id));
+    $('file').value = ''; $('peek').hidden = true;
+  }, 'ส่งสลิปแล้ว').then(ok => {
+    const me = ok && ranked().find(r => r.id === m.id);
+    if (me) celebrate(me.name, me.rank);
+  });
+};
+
+document.addEventListener('click', e => {
+  const el = e.target;
+  if (el.dataset.slip !== undefined) { e.preventDefault(); $('bigSlip').src = el.src; $('slipDlg').showModal(); }
+  const act = el.dataset.act;
+  if (!act) return;
+  const id = Number(el.parentElement.dataset.id), m = members.find(m => m.id === id);
+  if (act === 'del' && !confirm(`ลบ ${m.name}?`)) return;
+  if (act === 'unpaid' && !confirm(`รีเซ็ตสถานะและสลิปของ ${m.name}?`)) return;
+  run(el, async () => {
+    const now = new Date().toISOString();
+    const q = db.from('wifi_members');
+    check(await (act === 'del' ? q.delete() : q.update(act === 'paid'
+      ? { status: 'paid', paid_at: m.paid_at || now, updated_at: now }
+      : { status: 'unpaid', paid_at: null, slip_url: '', updated_at: now })).eq('id', id));
+  }, 'อัปเดตแล้ว');
+});
+
+$('copyBtn').onclick = () => navigator.clipboard.writeText(cfg.promptpay_id).then(() => toast('คัดลอกเบอร์แล้ว'));
+$('noticeBtn').onclick = () => navigator.clipboard.writeText(
+  `📢 ค่า Wi-Fi ${cfg.billing_cycle} คนละ ${Number(cfg.total_amount).toFixed(2)} บาท\nโอนก่อนได้ยศสูง ส่งสลิปที่ ${location.href}`
+).then(() => toast('คัดลอกข้อความแล้ว'));
+
+$('adminBtn').onclick = () => {
+  if (isAdmin) isAdmin = false;
+  else {
+    const pin = prompt('ใส่ PIN แอดมิน');
+    if (pin === null) return;
+    if (pin !== String(cfg.admin_pin)) return toast('PIN ไม่ถูกต้อง');
+    isAdmin = true;
+    $('eNews').value = cfg.announcement || ''; $('eCycle').value = cfg.billing_cycle; $('ePrice').value = cfg.total_amount; $('ePp').value = cfg.promptpay_id;
+  }
+  render();
+};
+
+$('saveBtn').onclick = e => {
+  const next = { billing_cycle: $('eCycle').value.trim(), total_amount: Number($('ePrice').value), promptpay_id: $('ePp').value.trim() };
+  if (!next.billing_cycle || !(next.total_amount > 0) || !next.promptpay_id) return toast('กรอกรอบบิล ยอด และพร้อมเพย์ให้ครบ');
+  if ($('ePin').value) next.admin_pin = $('ePin').value;
+  run(e.target, async () => check(await db.from('wifi_settings').update(next).eq('id', 1)), 'บันทึกแล้ว');
+};
+
+$('addBtn').onclick = e => {
+  const name = $('newName').value.trim();
+  if (!name) return toast('พิมพ์ชื่อก่อน');
+  run(e.target, async () => { check(await db.from('wifi_members').insert({ name, status: 'unpaid' })); $('newName').value = ''; }, 'เพิ่มสมาชิกแล้ว');
+};
+
+$('closeBtn').onclick = e => {
+  if (!confirm(`ปิดรอบ "${cfg.billing_cycle}" และล้างสถานะทุกคน?`)) return;
+  run(e.target, async () => {
+    check(await db.from('wifi_history').insert(ranked().map(m => ({
+      round_name: cfg.billing_cycle, member_name: m.name, status: m.status,
+      rank_title: m.rank, paid_at: paid(m) ? m.paid_at : null, slip_url: m.slip_url || ''
+    }))));
+    check(await db.from('wifi_members').update({ status: 'unpaid', slip_url: '', paid_at: null }).neq('id', 0));
+  }, 'ปิดรอบแล้ว อย่าลืมแก้ชื่อรอบบิล');
+};
+
+function renderHistory() {
+  $('hist').innerHTML = history_.filter(r => r.round_name === $('round').value).map(r => `<li class="row">
+    <div class="grow"><b>${esc(r.member_name)}</b><div class="rank">${esc(r.rank_title)}</div><div class="mute">${when(r.paid_at) || 'ไม่ได้โอน'}</div></div>
+    ${r.slip_url ? `<img class="thumb" src="${esc(r.slip_url)}" data-slip alt="สลิป">` : ''}</li>`).join('') || '<li>ยังไม่มีประวัติ</li>';
+}
+$('round').onchange = renderHistory;
+$('historyBtn').onclick = async () => {
+  try {
+    history_ = check(await db.from('wifi_history').select('*').order('archived_at', { ascending: false }));
+    $('round').innerHTML = [...new Set(history_.map(r => r.round_name))].map(r => `<option>${esc(r)}</option>`).join('');
+    renderHistory(); $('histDlg').showModal();
+  } catch (e) { toast('โหลดประวัติไม่สำเร็จ: ' + e.message); }
+};
+
+load();
+</script>
 </body>
 </html>
