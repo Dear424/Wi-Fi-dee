@@ -65,6 +65,27 @@
         0px 0px 0px #06080d;
     }
 
+    /* ปรับระยะซูมเฉพาะตัวแมวดำ "เฉาก๊วย" ตรงกลางให้เห็นเต็มหัว-ป้ายชื่อ ไม่แหว่ง */
+    .cat-crop-frame {
+      width: 100%;
+      height: 165px;
+      overflow: hidden;
+      position: relative;
+      background-color: #f4f1ea;
+      border: 2px solid #07090e;
+    }
+
+    .cat-crop-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 47% 28%;
+      transform: scale(1.62);
+      transform-origin: 47% 28%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
     @keyframes blinkCursor {
       0%, 49% { opacity: 1; }
       50%, 100% { opacity: 0; }
@@ -126,33 +147,54 @@
       </div>
     </div>
 
-    <!-- Bill Status + PromptPay QR Card (Clean Full-Width Layout) -->
+    <!-- Character + Bill Status Card -->
     <section class="pixel-box p-4 sm:p-5 space-y-4">
-      <!-- Amount & Party Info Header -->
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
-        <div class="sm:col-span-6 pixel-box-dark p-3.5 flex flex-col justify-between">
-          <div class="font-pixel-en text-[10px] text-slate-400">PAYMENT DUE // PER USER</div>
-          <div class="flex items-baseline gap-1.5 my-1">
-            <span id="perPersonAmount" class="font-pixel-en text-4xl font-bold text-[#2ce874]">88.00</span>
-            <span class="text-xs font-bold text-slate-300">THB</span>
+      <div class="grid grid-cols-12 gap-3 items-stretch">
+        <!-- Left: Cropped Black Cat Boss Frame -->
+        <div class="col-span-5 pixel-box-dark p-2 flex flex-col items-center justify-between relative min-h-[225px]">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="font-pixel-en text-[9px] text-[#ffbe2e]">BOSS CAT</span>
+            <span class="text-[9px] text-slate-400">LV.99</span>
           </div>
-          <div class="text-[11px] text-[#2ce874] font-medium">
-            ✓ ล็อกยอดตรง 88.- ไม่ต้องพิมพ์เอง
+          <div class="cat-crop-frame my-auto">
+            <img
+              src="cat_boss.png"
+              alt="เฉาก๊วย"
+              class="cat-crop-img"
+            />
           </div>
+          <span class="text-[11px] font-bold text-[#2ce874] bg-[#07090e] px-2 py-0.5 border border-[#2ce874]/40 w-full text-center truncate mt-1.5">
+            เฉาก๊วย • DEAR424
+          </span>
         </div>
 
-        <div class="sm:col-span-6 pixel-box-dark p-3.5 flex flex-col justify-between space-y-2 text-xs">
-          <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
-            <span class="text-slate-400">หัวตี้:</span>
-            <span class="text-[#38bdf8] font-bold">ธนบดี (dear424)</span>
+        <!-- Right: Stats & Amount HUD -->
+        <div class="col-span-7 flex flex-col justify-between gap-2.5">
+          <div class="pixel-box-dark p-3">
+            <div class="font-pixel-en text-[10px] text-slate-400">PAYMENT DUE // PER USER</div>
+            <div class="flex items-baseline gap-1.5 mt-1">
+              <span id="perPersonAmount" class="font-pixel-en text-3xl sm:text-4xl font-bold text-[#2ce874]">88.00</span>
+              <span class="text-xs font-bold text-slate-300">THB</span>
+            </div>
           </div>
-          <div class="flex justify-between items-center border-b border-slate-800 pb-1.5">
-            <span class="text-slate-400">กำลังพล:</span>
-            <span class="text-white font-bold"><span id="memberCountText">0</span> นาย</span>
+
+          <div class="pixel-box-dark p-3 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-400">หัวตี้:</span>
+              <span class="text-[#38bdf8] font-semibold">ธนบดี (dear424)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">กำลังพล:</span>
+              <span class="text-white font-bold"><span id="memberCountText">0</span> นาย</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">พร้อมเพย์:</span>
+              <span id="promptpayMini" class="font-pixel-en text-[11px] text-[#ffbe2e]">0631491193</span>
+            </div>
           </div>
-          <div class="flex justify-between items-center">
-            <span class="text-slate-400">พร้อมเพย์:</span>
-            <span id="promptpayMini" class="font-pixel-en text-[11px] text-[#ffbe2e]">0631491193</span>
+
+          <div class="bg-[#2ce874]/10 border border-[#2ce874]/40 px-2.5 py-1.5 text-[11px] text-[#2ce874] text-center font-medium">
+            ✓ ล็อกยอดตรง 88.- ไม่ต้องพิมพ์เอง
           </div>
         </div>
       </div>
@@ -164,9 +206,7 @@
           <span class="text-xs font-bold text-slate-700">ยอด 88.00 บาท</span>
         </div>
 
-        <!-- Hidden raw generator container -->
         <div id="qrcodeHidden" class="hidden"></div>
-        <!-- Real <img> QR Card so long-press & download work on all mobile browsers -->
         <img id="qrReadyImage" src="" alt="PromptPay QR Code" class="w-52 h-auto border-2 border-slate-900 my-1 bg-white" />
 
         <p class="text-[11px] text-slate-500 mt-1 text-center">
@@ -357,7 +397,6 @@
   </div>
 
   <script>
-    // Supabase Connection
     const SUPABASE_URL = 'https://vaqsbjwqytfkvghkgqej.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_vSa5eCKR2jdGPbGtZdcw9w_kMW38qlT';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -408,7 +447,6 @@
       }, 4200);
     }
 
-    // --- Thai Military Rank SVG Insignia & Top Tier Logic ---
     function getMilitaryRank(rankIndex, hasPaid) {
       if (!hasPaid) {
         return {
@@ -525,7 +563,6 @@
       };
     }
 
-    // --- Open Image Validator (รองรับภาพทุกขนาด ทั้งมือถือ จอพับ Flip iPad แนวตั้ง/แนวนอน) ---
     function validateSlipImage(file) {
       if (!file || !file.type.startsWith('image/')) {
         return { ok: false, reason: 'ไฟล์ที่เลือกไม่ใช่รูปภาพ กรุณาเลือกไฟล์รูปภาพเท่านั้น' };
@@ -533,7 +570,6 @@
       return { ok: true };
     }
 
-    // --- PromptPay EMVCo QR Payload Generator ---
     function crc16(data) {
       let crc = 0xFFFF;
       for (let i = 0; i < data.length; i++) {
@@ -631,7 +667,6 @@
       }, 60);
     }
 
-    // --- Download QR (ทำงานได้ทั้ง iPhone, iPad, Android และคอมพิวเตอร์) ---
     async function downloadQR() {
       if (!currentQrDataUrl) return showNotify('กำลังสร้างรูป QR กรุณากดอีกครั้ง', 'warn');
 
@@ -689,7 +724,6 @@
       showNotify('คัดลอกข้อความประกาศทวงค่าเน็ตแล้ว เอาไปวางในกลุ่มแชทได้เลย!');
     }
 
-    // --- Load Data ---
     async function loadData() {
       const { data: settingsData } = await db.from('wifi_settings').select('*').eq('id', 1).single();
       if (settingsData) {
@@ -712,7 +746,6 @@
       return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
     }
 
-    // --- จัดอันดับท็อปเทียร์อัตโนมัติ: คนที่โอนก่อนเด้งขึ้นข้างบนสุดตามเวลาโอนจริง ---
     function getSortedRankedMembers() {
       const paidOrPending = members
         .filter(m => m.status === 'paid' || m.status === 'pending')
@@ -842,7 +875,6 @@
       }).join('');
     }
 
-    // --- Optional Discord Notification ---
     async function notifyDiscord(memberName, slipUrl) {
       const webhookUrl = localStorage.getItem('dear424_discord_webhook');
       if (!webhookUrl) return;
@@ -859,7 +891,6 @@
       }
     }
 
-    // --- Upload Slip (Open All Image Sizes) ---
     async function uploadSlip() {
       const memberId = document.getElementById('memberSelect').value;
       const fileInput = document.getElementById('slipFile');
@@ -926,7 +957,6 @@
       }
     }
 
-    // --- Archive & Reset Cycle ---
     async function archiveAndResetCycle() {
       const roundName = currentSettings.billing_cycle || `รอบเดือน ${new Date().toISOString().slice(0, 7)}`;
       if (!confirm(`ยืนยัน "เสร็จสิ้นรอบ ${roundName}"?\n\nระบบจะบันทึกชื่อ ยศทหาร และรูปสลิปของทุกคนเก็บไว้ในหน้าประวัติย้อนหลัง และเคลียร์กระดานเพื่อเริ่มรอบเดือนใหม่`)) {
@@ -966,7 +996,6 @@
       }
     }
 
-    // --- History Archive Viewer ---
     async function openHistoryModal() {
       document.getElementById('historyModal').classList.remove('hidden');
       const select = document.getElementById('historyRoundSelect');
@@ -1031,7 +1060,6 @@
       document.getElementById('historyModal').classList.add('hidden');
     }
 
-    // --- Admin Controls ---
     function toggleAdminModal() {
       if (isAdmin) {
         document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
